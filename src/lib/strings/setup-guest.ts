@@ -1,3 +1,5 @@
+import { arDigits } from "@/lib/bride-logic";
+
 export const sg = {
   landing: {
     login: "تسجيل الدخول",
@@ -44,7 +46,7 @@ export const sg = {
     title: "أرسلي الدعـــوة",
     intro:
       "لكل مجموعة رابط خاص. من تدخل من رابط العائلة تنضم لمجموعة العائلة، فتعرفين لمن تشاركين الصور لاحقاً.",
-    joined: (n: number) => (n === 0 ? "لم تنضم أحد بعد" : `انضمّت ${n}`),
+    joined: (n: number) => (n === 0 ? "لم تنضم أحد بعد" : `انضمّت ${arDigits(n)}`),
     send: "إرسال عبر واتساب",
     copy: "نسخ الرابط",
     copied: "تم النسخ",
@@ -81,7 +83,7 @@ export const sg = {
     categories: { PREP: "التجهيز", PARTY: "الحفل", AFTER: "بعد الحفل" },
     pick: "اختاري الصور من جوالك",
     photosOnly: "صور فقط في هذه النسخة",
-    count: (n: number) => (n === 1 ? "صورة واحدة" : `${n} صور`),
+    count: (n: number) => (n === 1 ? "صورة واحدة" : `${arDigits(n)} صور`),
     send: "أرسلي للعروس",
     waiting: "في الانتظار",
     uploading: "جارٍ الرفع…",
@@ -89,7 +91,7 @@ export const sg = {
     failed: "تعذّر الرفع",
     successTitle: "وصلت صورك للعروس",
     successBody: "سنخبرك عبر واتساب عندما تشارك العروس الألبوم معك.",
-    partial: (ok: number, bad: number) => `وصلت ${ok} وتعذّر رفع ${bad}.`,
+    partial: (ok: number, bad: number) => `وصلت ${arDigits(ok)} وتعذّر رفع ${arDigits(bad)}.`,
     again: "رفع صور أخرى",
     album: "الألبوم المشترك معي",
     errAuth: "سجّلي الدخول أولاً.",
@@ -104,8 +106,8 @@ export const sg = {
     back: "رفع صور",
     sharedWith: (g: string) => `مشترك مع: ${g}`,
     title: (name: string) => `ألبوم زفاف ${name}`,
-    count: (n: number) => `${n} صورة شاركتها العروس معكِ`,
-    viewOnly: (days: number) => `للعرض فقط: التحميل غير متاح. ينتهي الألبوم بعد ${days} يوماً.`,
+    count: (n: number) => `${arDigits(n)} صورة شاركتها العروس معكِ`,
+    viewOnly: (days: number) => `للعرض فقط: التحميل غير متاح. ينتهي الألبوم بعد ${arDigits(days)} يوماً.`,
     all: "الكل",
     empty: "لم تشارك العروس صوراً معكِ بعد. سنخبرك عندما تصل.",
     emptyTab: "لا توجد صور في هذا القسم.",

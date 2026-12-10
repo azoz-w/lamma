@@ -7,3 +7,6 @@ out
 public/fonts/thmanyah/
 *.tsbuildinfo
 next-env.d.ts
+
+# agent worktrees
+.claude/worktrees/

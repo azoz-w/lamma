@@ -22,7 +22,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   ]);
   if (!photo || !user) return NextResponse.json({ error: sg.view.forbidden }, { status: 404 });
 
-  const original = await storage.get(photo.storageKey);
+  let original: Awaited<ReturnType<typeof storage.get>>;
+  try {
+    original = await storage.get(photo.storageKey);
+  } catch {
+    return NextResponse.json({ error: sg.view.forbidden }, { status: 404 });
+  }
   const label = `${user.name ?? ""} · ${maskPhone(user.phone)}`;
   const jpeg = await toWatermarkedJpeg(original.body, label);
   await db.photoView.create({ data: { photoId: id, userId: user.id } });
