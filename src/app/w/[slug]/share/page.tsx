@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { PageShell, Heading } from "@/components/ui";
+import { db } from "@/lib/db";
+import { requireBride } from "@/lib/bride";
+import { formatDayMonthAr, photosNeedingShare } from "@/lib/bride-logic";
+import { bride as t } from "@/lib/strings/bride";
+import { ShareForm } from "./ShareForm";
+
+export default async function SharePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ shared?: string; reached?: string }>;
+}) {
+  const { slug } = await params;
+  const sp = await searchParams;
+  const { wedding } = await requireBride(slug, `/w/${slug}/share`);
+  const [groups, approved] = await Promise.all([
+    db.group.findMany({
+      where: { weddingId: wedding.id },
+      orderBy: { sortOrder: "asc" },
+      include: { _count: { select: { memberships: { where: { role: "GUEST" } } } } },
+    }),
+    db.photo.findMany({
+      where: { weddingId: wedding.id, status: "APPROVED" },
+      orderBy: { createdAt: "asc" },
+      include: { shares: { select: { groupId: true } } },
+    }),
+  ]);
+  const pending = photosNeedingShare(
+    approved.map((p) => ({ id: p.id, sharedGroupIds: p.shares.map((s) => s.groupId) })),
+    groups.map((g) => g.id),
+  );
+  const shared = Number(sp.shared);
+  const reached = Number(sp.reached);
+
+  return (
+    <PageShell className="gap-4 px-6">
+      <div className="flex min-h-11 items-center">
+        <Link href={`/w/${slug}/review`} className="text-sm text-plum">
+          {t.share.back}
+        </Link>
+      </div>
+      <div className="flex flex-col gap-1">
+        <Heading className="text-[32px]">{t.share.title}</Heading>
+        {pending.length > 0 && <p className="text-sm text-muted-strong">{t.share.count(pending.length)}</p>}
+      </div>
+
+      {shared > 0 && (
+        <div className="flex flex-col gap-1.5 rounded-xl bg-success-soft px-3.5 py-3">
+          <p className="text-[13px] leading-relaxed text-[#1F4D37]">{t.share.done(shared, reached)}</p>
+          <Link href={`/w/${slug}/keep`} className="text-[13px] font-semibold text-success">
+            {t.share.keepLink}
+          </Link>
+        </div>
+      )}
+
+      {pending.length === 0 ? (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-muted-strong">{t.share.nothing}</p>
+          <Link href={`/w/${slug}/review`} className="flex min-h-11 items-center text-sm font-semibold text-plum">
+            {t.share.goReview}
+          </Link>
+        </div>
+      ) : (
+        <ShareForm
+          slug={slug}
+          photos={pending.map((p) => ({ id: p.id }))}
+          groups={groups.map((g) => ({ id: g.id, name: g.name, count: g._count.memberships }))}
+          expiresLabel={formatDayMonthAr(wedding.albumExpiresAt)}
+        />
+      )}
+    </PageShell>
+  );
+}
