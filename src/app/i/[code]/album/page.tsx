@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Heading, PageShell } from "@/components/ui";
+import { getMembershipByInviteCode } from "@/lib/authz";
+import { db } from "@/lib/db";
+import { daysLeft } from "@/lib/format";
+import { requireUser } from "@/lib/session";
+import { sg } from "@/lib/strings/setup-guest";
+import { AlbumGrid } from "./AlbumGrid";
+
+export default async function AlbumPage({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  const user = await requireUser(`/i/${code}/album`);
+  const m = await getMembershipByInviteCode(code, user.id);
+  if (!m) redirect(`/i/${code}`);
+  const w = m.wedding;
+  const isBride = w.brideId === user.id;
+  const expired = daysLeft(w.albumExpiresAt) === 0;
+
+  // Mirrors canViewPhotoRule: bride sees all; a guest only APPROVED photos shared with her group, until expiry.
+  const photos =
+    expired && !isBride
+      ? []
+      : await db.photo.findMany({
+          where: isBride
+            ? { weddingId: w.id, status: { not: "REJECTED" } }
+            : { weddingId: w.id, status: "APPROVED", shares: { some: { groupId: m.groupId } } },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, category: true },
+        });
+
+  return (
+    <PageShell className="gap-5">
+      <div className="flex min-h-11 items-center justify-between">
+        <Link href={`/i/${code}/upload`} className="flex min-h-11 items-center gap-1.5 text-sm text-plum">
+          <svg aria-hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+          {sg.album.back}
+        </Link>
+        <span className="text-[13px] text-muted">{sg.album.sharedWith(m.group.name)}</span>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Heading className="text-[34px]">{sg.album.title(w.brideName)}</Heading>
+        {!expired && <p className="text-sm text-muted-strong">{sg.album.count(photos.length)}</p>}
+      </div>
+      {expired && !isBride ? (
+        <p role="status" className="rounded-xl bg-plum-soft p-4 text-sm leading-[1.7]">
+          {sg.album.expired}
+        </p>
+      ) : (
+        <>
+          <div className="flex items-center gap-2.5 rounded-xl bg-plum-soft px-3.5 py-3">
+            <svg aria-hidden className="flex-none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B2A55" strokeWidth="1.6">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <p className="text-[13px] leading-[1.6]">{sg.album.viewOnly(daysLeft(w.albumExpiresAt))}</p>
+          </div>
+          <AlbumGrid photos={photos} />
+        </>
+      )}
+      <div className="flex-1" />
+      <Link href="/" className="flex min-h-11 items-center justify-center text-center text-[13px] text-plum underline">
+        {sg.album.footer}
+      </Link>
+    </PageShell>
+  );
+}
