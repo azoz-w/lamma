@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah/thmanyahsans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah/thmanyahsans-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: url("/fonts/thmanyah/thmanyahsans-Bold.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Thmanyah Serif Display";
+  src: url("/fonts/thmanyah/thmanyahserifdisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-ground: #fbf7f2;
+  --color-ink: #2b1b2a;
+  --color-plum: #5b2a55;
+  --color-plum-dark: #3e1a3a;
+  --color-plum-soft: #f3eaf1;
+  --color-line: #eadfd3;
+  --color-input-line: #cdbfb2;
+  --color-muted: #6e5a6b;
+  --color-muted-strong: #4a3a48;
+  --color-gold: #a8844f;
+  --color-success: #2f6b4f;
+  --color-success-soft: #e6f0ea;
+  --color-danger: #b3261e;
+
+  --font-sans: "Thmanyah Sans", var(--font-plex), sans-serif;
+  --font-display: "Thmanyah Serif Display", "Thmanyah Sans", var(--font-plex), serif;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

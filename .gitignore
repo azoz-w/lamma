@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.env*
+!.env.example
+.data/
+public/fonts/thmanyah/
+*.tsbuildinfo
+next-env.d.ts
