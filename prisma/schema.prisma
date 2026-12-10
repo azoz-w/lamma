@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WeddingStyle {
+  classic
+  modern
+  soft
+}
+
+enum WeddingColor {
+  plum
+  gold
+  sage
+  navy
+}
+
+enum Role {
+  BRIDE
+  GUEST
+}
+
+enum Rsvp {
+  PENDING
+  YES
+  NO
+}
+
+enum PhotoCategory {
+  PREP
+  PARTY
+  AFTER
+}
+
+enum PhotoStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id          String       @id @default(cuid())
+  phone       String       @unique
+  name        String?
+  createdAt   DateTime     @default(now())
+  weddings    Wedding[]
+  memberships Membership[]
+  photos      Photo[]
+  views       PhotoView[]
+}
+
+model Wedding {
+  id                String       @id @default(cuid())
+  slug              String       @unique
+  brideId           String
+  bride             User         @relation(fields: [brideId], references: [id])
+  brideName         String
+  date              DateTime
+  time              String?
+  venue             String?
+  city              String?
+  style             WeddingStyle @default(classic)
+  color             WeddingColor @default(plum)
+  albumExpiresAt    DateTime
+  storageLimitBytes BigInt       @default(5368709120)
+  storageUsedBytes  BigInt       @default(0)
+  createdAt         DateTime     @default(now())
+  groups            Group[]
+  memberships       Membership[]
+  photos            Photo[]
+
+  @@index([brideId])
+}
+
+model Group {
+  id          String       @id @default(cuid())
+  weddingId   String
+  wedding     Wedding      @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  name        String
+  inviteCode  String       @unique
+  sortOrder   Int          @default(0)
+  memberships Membership[]
+  shares      PhotoShare[]
+
+  @@index([weddingId])
+}
+
+model Membership {
+  id        String  @id @default(cuid())
+  weddingId String
+  wedding   Wedding @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  groupId   String
+  group     Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  role      Role    @default(GUEST)
+  rsvp      Rsvp    @default(PENDING)
+
+  @@unique([weddingId, userId])
+  @@index([groupId])
+  @@index([userId])
+}
+
+model Photo {
+  id          String        @id @default(cuid())
+  weddingId   String
+  wedding     Wedding       @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  uploaderId  String
+  uploader    User          @relation(fields: [uploaderId], references: [id])
+  category    PhotoCategory
+  status      PhotoStatus   @default(PENDING)
+  storageKey  String
+  contentType String
+  bytes       Int
+  width       Int
+  height      Int
+  createdAt   DateTime      @default(now())
+  shares      PhotoShare[]
+  views       PhotoView[]
+
+  @@index([weddingId, status])
+  @@index([uploaderId])
+}
+
+model PhotoShare {
+  photoId String
+  photo   Photo  @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  groupId String
+  group   Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([photoId, groupId])
+  @@index([groupId])
+}
+
+model PhotoView {
+  id       String   @id @default(cuid())
+  photoId  String
+  photo    Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id])
+  viewedAt DateTime @default(now())
+
+  @@index([photoId])
+  @@index([userId])
+}
