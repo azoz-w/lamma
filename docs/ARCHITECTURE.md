@@ -1,0 +1,98 @@
+# Lamma — MVP architecture
+
+Lamma (لمّة) is a private wedding photo platform for Saudi women's weddings. One link is the
+invitation, collects guests' photos (prep, party, after), and the bride decides who sees each photo.
+The MVP is free: no payments, every wedding gets the same package.
+
+UI reference: `docs/mockup/*.dc.html` — 13 phone screens (Arabic, RTL). Read the `<x-dc>` markup for
+layout, copy and colours; ignore the `<script type="text/x-dc">` runtime. Match copy and look closely.
+
+## Stack
+
+- Next.js (App Router, latest stable) + TypeScript (strict) + Tailwind CSS v4, pnpm.
+- PostgreSQL 16 via Prisma. Local dev: `scripts/dev-db.sh` starts a local Postgres (binaries in
+  `/usr/lib/postgresql/16/bin`) with data in `.data/pg` (gitignored).
+- Server Actions for mutations; Route Handlers only for file upload/download and image streaming.
+- `sharp` for resizing + watermarking; `archiver` for the bride's zip download.
+- `zod` for input validation. `vitest` for unit tests.
+
+## Product rules (MVP)
+
+- Arabic only, `dir="rtl"`, all UI strings in `src/lib/strings/ar.ts` (English later).
+- Photos only (jpeg, png, webp, heic), max 25 MB each. Storage limit 5 GB per wedding; when full,
+  uploads are refused with a clear message.
+- Only the bride approves photos (no helpers yet). Nothing a guest uploads is visible to anyone but
+  the bride until approved and shared.
+- Sharing is per group. Shared photos are view-only (no download) and watermarked with the viewer's
+  name + masked phone (e.g. `سارة · 050•••1234`). Every view is logged.
+- Album expires 1 month after the wedding date (`albumExpiresAt`); after it, guests can't view.
+  The bride keeps access to everything and can download all originals as a zip.
+- Each group has its own invite link `/i/[inviteCode]`; a guest who opens it joins that group.
+
+## Auth
+
+- Phone number + one-time code. `OTP_PROVIDER=twilio` uses Twilio Verify (channel `whatsapp` or
+  `sms`, chosen by the user); `OTP_PROVIDER=console` (dev/test default) logs the code and accepts
+  `000000` when `NODE_ENV !== 'production'`.
+- Session: signed JWT (`jose`, `SESSION_SECRET`) in an httpOnly, secure, sameSite=lax cookie, 30 days.
+- Phones normalised to E.164 (`+9665XXXXXXXX`).
+- Env: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`. Never commit secrets;
+  keep `.env.example` up to date.
+
+## Storage
+
+`src/lib/storage.ts` exposes `put(key, buffer|stream, contentType)`, `get(key)`, `delete(key)`.
+`STORAGE_DRIVER=local` (default) writes under `.data/uploads`; `STORAGE_DRIVER=s3` uses
+`@aws-sdk/client-s3` with `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, keys (works with Google Cloud
+Storage interop in the Dammam region for production). Originals are never public.
+
+## Data model (Prisma)
+
+- `User` id, phone (unique), name?, createdAt
+- `Wedding` id, slug (unique, short random), brideId → User, brideName, date, time, venue, city,
+  style (`classic|modern|soft`), color (`plum|gold|sage|navy`), albumExpiresAt,
+  storageLimitBytes (default 5 GB), storageUsedBytes, createdAt
+- `Group` id, weddingId, name, inviteCode (unique, short random), sortOrder
+- `Membership` id, weddingId, userId, groupId, role (`BRIDE|GUEST`), rsvp (`PENDING|YES|NO`),
+  unique(weddingId, userId)
+- `Photo` id, weddingId, uploaderId, category (`PREP|PARTY|AFTER`), status
+  (`PENDING|APPROVED|REJECTED`), storageKey, contentType, bytes, width, height, createdAt
+- `PhotoShare` photoId, groupId (composite PK)
+- `PhotoView` id, photoId, userId, viewedAt
+
+New weddings get three groups by default: العائلة, الصديقات المقرّبات, كل الضيفات.
+
+## Routes
+
+| Route | Who | Mockup |
+| --- | --- | --- |
+| `/` | public landing | Start |
+| `/login` | phone + code (supports `?next=`) | SignIn |
+| `/new` → `/new/design` → `/new/groups` | bride creates a wedding (signed in) | Create, Design, Guests |
+| `/i/[code]` | invitation for a group link; RSVP; join on sign-in | Main |
+| `/i/[code]/upload` | guest uploads (signed in, member) | Upload |
+| `/i/[code]/album` | guest views photos shared with her group | Album |
+| `/w/[slug]` | bride dashboard | Bride |
+| `/w/[slug]/review` | approve / delete pending photos | Approve |
+| `/w/[slug]/share` | share approved photos with groups | Share |
+| `/w/[slug]/keep` | after the wedding: download all, end album | Keep |
+| `GET /api/photos/[id]/view` | watermarked, resized JPEG (member + shared + not expired, or bride) | — |
+| `GET /api/photos/[id]/original` | bride only | — |
+| `GET /api/w/[slug]/download` | bride only, zip of originals by category | — |
+| `POST /api/i/[code]/upload` | guest upload (multipart) | — |
+
+Every `/w/*` page and API checks the signed-in user is that wedding's bride. Every guest route checks
+membership. Authorisation lives in `src/lib/authz.ts`, not scattered in pages.
+
+## Look
+
+Colours from the mockup: ground `#FBF7F2`, ink `#2B1B2A`, plum accent `#5B2A55`, soft plum
+`#F3EAF1`, line `#EADFD3`, input line `#CDBFB2`, muted text `#6E5A6B` / `#4A3A48`, gold `#A8844F`,
+success `#2F6B4F` on `#E6F0EA`, danger `#B3261E`. Mobile-first, max content width 480px, touch
+targets ≥ 44px. Headings use kashida (ـ) as in the mockup.
+
+Fonts: Thmanyah Sans (body) and Thmanyah Serif Display (headings). The font files are licensed and
+must NOT be committed: `public/fonts/thmanyah/` is gitignored; `globals.css` declares `@font-face`
+for `/fonts/thmanyah/thmanyahsans-{Regular,Medium,Bold}.woff2` and
+`thmanyahserifdisplay-Bold.woff2`, falling back to IBM Plex Sans Arabic (Google Fonts via
+`next/font/google`).

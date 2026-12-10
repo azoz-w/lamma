@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة العروس</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5B2A55}a:hover{color:#3E1A3A}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF7F2; font-family: 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif; color: #2B1B2A; display: flex; flex-direction: column; padding: 28px 24px 20px; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-size: 13px; color: #6E5A6B">زفافك بعد ٢٤ يوماً</p>
+<h1 style="margin: 0; font-family: 'Thmanyah Serif Display', 'Thmanyah Sans', Amiri, serif; font-size: 36px; line-height: 1.2; color: #5B2A55">أهلاً نـــورة</h1>
+</div>
+<a href="Approve.dc.html" style="display: flex; flex-direction: column; gap: 10px; background: #5B2A55; color: #FFFFFF; border-radius: 16px; padding: 18px 20px; text-decoration: none">
+<span style="font-size: 14px; color: #E8DDE6">بانتظار موافقتك</span>
+<span style="font-size: 30px; font-weight: 600; line-height: 1">١٢٦ صورة</span>
+<span style="font-size: 13px; color: #E8DDE6">من ١٤ ضيفة · لا يراها أحد غيرك</span>
+<span style="align-self: flex-start; margin-top: 4px; background: #FFFFFF; color: #5B2A55; border-radius: 10px; padding: 8px 14px; font-size: 14px; font-weight: 600">راجعي الصور</span>
+</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<div style="background: #FFFFFF; border: 1px solid #EADFD3; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #6E5A6B">أكّدن الحضور</span>
+<span style="font-size: 22px; font-weight: 600">١٨٤ <span style="font-size: 13px; font-weight: 400; color: #6E5A6B">من ٢٤٠</span></span>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EADFD3; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #6E5A6B">صور تمت مشاركتها</span>
+<span style="font-size: 22px; font-weight: 600">٤٨</span>
+</div>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #EADFD3; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">التخزين</span><span style="color: #6E5A6B">١٫٢ من ٥ جيجابايت</span></div>
+<div style="height: 8px; border-radius: 4px; background: #EFE7DF; overflow: hidden"><div style="width: 24%; height: 100%; background: #A8844F"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; font-weight: 600">مجموعات الضيفات</p>
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 16px; background: #FFFFFF; border: 1px solid #EADFD3; border-radius: 12px; font-size: 14px">
+<span>{{ g.name }}</span><span style="color: #6E5A6B">{{ g.count }}</span>
+</div>
+</sc-for>
+</div>
+<div style="flex: 1"></div>
+<nav aria-label="القائمة" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid #EADFD3; padding-top: 10px">
+<a href="Bride.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; text-decoration: none">الرئيسية</a>
+<a href="Approve.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E5A6B; text-decoration: none">الصور</a>
+<a href="Share.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E5A6B; text-decoration: none">المشاركة</a>
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #6E5A6B; text-decoration: none">الدعوة</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      groups: [
+        { name: 'العائلة', count: '٤٢ ضيفة' },
+        { name: 'الصديقات المقرّبات', count: '١٥ ضيفة' },
+        { name: 'كل الضيفات', count: '٢٤٠ ضيفة' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

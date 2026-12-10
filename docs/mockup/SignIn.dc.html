@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تسجيل الدخول</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#5B2A55}a:hover{color:#3E1A3A}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #FBF7F2; font-family: 'Thmanyah Sans', 'IBM Plex Sans Arabic', sans-serif; color: #2B1B2A; display: flex; flex-direction: column; padding: 24px 28px; gap: 24px">
+<a href="Main.dc.html" aria-label="رجوع إلى الدعوة" style="display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; text-decoration: none"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6"/></svg>الدعوة</a>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Thmanyah Serif Display', 'Thmanyah Sans', Amiri, serif; font-size: 36px; line-height: 1.2; color: #5B2A55">أهــلاً بكِ</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #4A3A48">ندخلك برقم جوالك فقط، بدون كلمة مرور. هكذا تعرف العروس من شاهد كل صورة.</p>
+</div>
+<sc-if value="{{ askPhone }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="phone" style="font-size: 14px; font-weight: 600">رقم الجوال</label>
+<div dir="ltr" style="display: flex; align-items: center; min-height: 52px; border: 1.5px solid #CDBFB2; border-radius: 12px; background: #FFFFFF; overflow: hidden">
+<span style="padding: 0 14px; font-size: 16px; color: #6E5A6B; border-right: 1px solid #EADFD3">+966</span>
+<input id="phone" type="tel" placeholder="5X XXX XXXX" style="flex: 1; border: 0; outline: none; font-family: inherit; font-size: 16px; padding: 0 14px; background: transparent; min-width: 0">
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 600">أرسلي الرمز عبر</p>
+<div style="display: flex; gap: 10px">
+<button onClick="{{ pickWa }}" style="flex: 1; min-height: 46px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 1.5px solid {{ waLine }}; background: {{ waBg }}; color: #2B1B2A">واتساب</button>
+<button onClick="{{ pickSms }}" style="flex: 1; min-height: 46px; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 1.5px solid {{ smsLine }}; background: {{ smsBg }}; color: #2B1B2A">رسالة نصية</button>
+</div>
+</div>
+<button onClick="{{ send }}" style="min-height: 52px; border: 0; border-radius: 12px; background: #5B2A55; color: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer">أرسلي الرمز</button>
+</div>
+</sc-if>
+<sc-if value="{{ askCode }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 14px; line-height: 1.7">أرسلنا رمزاً من ٦ أرقام عبر {{ channelName }}. أدخليه هنا:</p>
+<div dir="ltr" style="display: flex; gap: 8px; justify-content: center">
+<input aria-label="الرقم ١" maxlength="1" style="width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1.5px solid #CDBFB2; border-radius: 10px; background: #FFFFFF">
+<input aria-label="الرقم ٢" maxlength="1" style="width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1.5px solid #CDBFB2; border-radius: 10px; background: #FFFFFF">
+<input aria-label="الرقم ٣" maxlength="1" style="width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1.5px solid #CDBFB2; border-radius: 10px; background: #FFFFFF">
+<input aria-label="الرقم ٤" maxlength="1" style="width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1.5px solid #CDBFB2; border-radius: 10px; background: #FFFFFF">
+<input aria-label="الرقم ٥" maxlength="1" style="width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1.5px solid #CDBFB2; border-radius: 10px; background: #FFFFFF">
+<input aria-label="الرقم ٦" maxlength="1" style="width: 44px; height: 54px; text-align: center; font-size: 22px; border: 1.5px solid #CDBFB2; border-radius: 10px; background: #FFFFFF">
+</div>
+<a href="Upload.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; background: #5B2A55; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none">تأكيد</a>
+<button onClick="{{ back }}" style="min-height: 44px; border: 0; background: transparent; font-family: inherit; font-size: 14px; color: #5B2A55; cursor: pointer">تغيير الرقم</button>
+</div>
+</sc-if>
+<div style="flex: 1"></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.7; color: #6E5A6B; text-align: center">بالمتابعة توافقين على <a href="#">سياسة الخصوصية</a>. صورك محفوظة بخصوصية ولا تُشارك إلا بإذن العروس.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 'phone', channel: 'wa' }; }
+  renderVals() {
+    const wa = this.state.channel === 'wa';
+    return {
+      askPhone: this.state.step === 'phone',
+      askCode: this.state.step === 'code',
+      pickWa: () => this.setState({ channel: 'wa' }),
+      pickSms: () => this.setState({ channel: 'sms' }),
+      waLine: wa ? '#5B2A55' : '#CDBFB2', waBg: wa ? '#F3EAF1' : '#FFFFFF',
+      smsLine: wa ? '#CDBFB2' : '#5B2A55', smsBg: wa ? '#FFFFFF' : '#F3EAF1',
+      channelName: wa ? 'واتساب' : 'رسالة نصية',
+      send: () => this.setState({ step: 'code' }),
+      back: () => this.setState({ step: 'phone' })
+    };
+  }
+}
+</script>
+</body>
+</html>
