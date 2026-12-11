@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button, Input, Label, Pill } from "@/components/ui";
 import { ar } from "@/lib/strings/ar";
@@ -54,6 +55,18 @@ export function LoginForm({ next }: { next: string }) {
             <Input id="name" name="name" autoComplete="name" required placeholder={ar.login.namePlaceholder} />
             <p className="text-xs text-muted">{ar.login.nameHint}</p>
           </div>
+        )}
+        {sent.needsConsent && (
+          <label className="flex items-start gap-2.5 text-[13px] leading-[1.7]">
+            <input type="checkbox" name="consent" required className="mt-1 size-5 flex-none accent-plum" />
+            <span>
+              {ar.login.consentPrefix}
+              <Link href="/privacy" target="_blank" className="font-semibold text-plum underline">
+                {ar.login.consentLink}
+              </Link>
+              {ar.login.consentSuffix}
+            </span>
+          </label>
         )}
         {verifyState.error && <p role="alert" className="text-sm text-danger">{verifyState.error}</p>}
         <Button type="submit" disabled={verifying}>{ar.login.confirm}</Button>

@@ -19,6 +19,36 @@ export async function readMeta(buffer: Buffer): Promise<ImageMeta> {
   }
 }
 
+export type SanitizedImage = { buffer: Buffer; width: number; height: number; contentType: string };
+
+/**
+ * Re-encodes an upload without EXIF/GPS/XMP metadata. Orientation is applied to the pixels
+ * (rotate), full resolution and high quality are kept, and the ICC colour profile is kept
+ * (it carries no personal data) so wide-gamut photos don't shift colour.
+ */
+export async function sanitizeOriginal(buffer: Buffer): Promise<SanitizedImage> {
+  try {
+    const format = (await sharp(buffer).metadata()).format;
+    let img = sharp(buffer).rotate().keepIccProfile();
+    let contentType: string;
+    if (format === "png") {
+      img = img.png({ compressionLevel: 9 });
+      contentType = "image/png";
+    } else if (format === "webp") {
+      img = img.webp({ quality: 95 });
+      contentType = "image/webp";
+    } else {
+      // jpeg, and heic/heif (re-encoded to JPEG so every viewer can open the original)
+      img = img.jpeg({ quality: 95, chromaSubsampling: "4:4:4" });
+      contentType = "image/jpeg";
+    }
+    const { data, info } = await img.toBuffer({ resolveWithObject: true });
+    return { buffer: data, width: info.width, height: info.height, contentType };
+  } catch {
+    throw new UnsupportedImageError();
+  }
+}
+
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 

@@ -47,6 +47,10 @@ export default async function SharePage({
         {pending.length > 0 && <p className="text-sm text-muted-strong">{t.share.count(pending.length)}</p>}
       </div>
 
+      <p className="rounded-xl bg-plum-soft px-3.5 py-3 text-[13px] leading-relaxed text-muted-strong">
+        {t.share.screenshotNote}
+      </p>
+
       {shared > 0 && (
         <div className="flex flex-col gap-1.5 rounded-xl bg-success-soft px-3.5 py-3">
           <p className="text-[13px] leading-relaxed text-[#1F4D37]">{t.share.done(shared, reached)}</p>

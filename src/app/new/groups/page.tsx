@@ -43,6 +43,10 @@ export default async function GroupsPage({ searchParams }: { searchParams: Promi
         })}
         <AddGroup slug={wedding.slug} />
       </div>
+      <div className="flex flex-col gap-1 rounded-xl bg-plum-soft px-3.5 py-3">
+        <p className="text-[13px] font-bold">{sg.groups.screenshotTitle}</p>
+        <p className="text-[13px] leading-relaxed text-muted-strong">{sg.groups.screenshotNote}</p>
+      </div>
       <div className="flex-1" />
       <LinkButton href={`/w/${wedding.slug}`} className="min-h-[54px] text-[17px] font-bold">
         {sg.groups.finish}

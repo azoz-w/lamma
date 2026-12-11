@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireBride } from "@/lib/bride";
 import { arDigits, isExpired, formatBytesAr, formatDayMonthAr, waThanksLink } from "@/lib/bride-logic";
 import { bride as t } from "@/lib/strings/bride";
+import { SignOutMenu } from "@/components/SignOutMenu";
 import { EndAlbum } from "./EndAlbum";
 
 export default async function KeepPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -85,6 +86,7 @@ export default async function KeepPage({ params }: { params: Promise<{ slug: str
           {t.keep.thanksButton}
         </a>
       </div>
+      <SignOutMenu />
     </PageShell>
   );
 }

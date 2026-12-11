@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getMembershipByInviteCode } from "@/lib/authz";
-import { UnsupportedImageError, readMeta } from "@/lib/images";
+import { UnsupportedImageError, sanitizeOriginal } from "@/lib/images";
+import { hasCurrentConsent } from "@/lib/consent";
 import { getSession } from "@/lib/session";
 import * as storage from "@/lib/storage";
 import { sg } from "@/lib/strings/setup-guest";
@@ -17,6 +18,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const { code } = await params;
   const session = await getSession();
   if (!session) return fail(sg.upload.errAuth, 401);
+  const user = await db.user.findUnique({ where: { id: session.userId } });
+  if (!user || !hasCurrentConsent(user)) return fail(sg.upload.errConsent, 403);
   const membership = await getMembershipByInviteCode(code, session.userId);
   if (!membership) return fail(sg.upload.errMember, 403);
 
@@ -36,10 +39,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   const err = validateUpload(file, { used: wedding.storageUsedBytes, limit: wedding.storageLimitBytes });
   if (err) return fail(MSG[err], err === "full" ? 507 : err === "size" ? 413 : 415);
 
-  const buffer = Buffer.from(await file.arrayBuffer());
+  let buffer: Buffer;
   let meta;
   try {
-    meta = await readMeta(buffer);
+    // Strip EXIF/GPS before the original is stored (see sanitizeOriginal).
+    meta = await sanitizeOriginal(Buffer.from(await file.arrayBuffer()));
+    buffer = meta.buffer;
   } catch (e) {
     if (e instanceof UnsupportedImageError) return fail(e.message, 415);
     throw e;
@@ -47,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
 
   const id = randomBytes(12).toString("hex");
   const key = `weddings/${wedding.id}/originals/${id}`;
-  await storage.put(key, buffer, file.type);
+  await storage.put(key, buffer, meta.contentType);
 
   const photo = await db
     .$transaction(async (tx) => {
@@ -65,7 +70,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
           category,
           status: "PENDING",
           storageKey: key,
-          contentType: file.type,
+          contentType: meta.contentType,
           bytes: buffer.length,
           width: meta.width,
           height: meta.height,
