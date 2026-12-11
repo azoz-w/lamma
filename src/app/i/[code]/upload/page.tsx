@@ -2,8 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Heading, LinkButton, PageShell } from "@/components/ui";
 import { getMembershipByInviteCode } from "@/lib/authz";
+import { hasCurrentConsent } from "@/lib/consent";
+import { db } from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { sg } from "@/lib/strings/setup-guest";
+import { ConsentGate } from "./ConsentGate";
+import { MyPending } from "./MyPending";
 import { UploadForm } from "./UploadForm";
 
 export default async function UploadPage({ params }: { params: Promise<{ code: string }> }) {
@@ -11,6 +15,14 @@ export default async function UploadPage({ params }: { params: Promise<{ code: s
   const user = await requireUser(`/i/${code}/upload`);
   const m = await getMembershipByInviteCode(code, user.id);
   if (!m) redirect(`/i/${code}`);
+  const consented = hasCurrentConsent(user);
+  const mine = consented
+    ? await db.photo.findMany({
+        where: { weddingId: m.weddingId, uploaderId: user.id, status: "PENDING" },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, category: true },
+      })
+    : [];
   return (
     <PageShell>
       <div className="flex min-h-11 items-center justify-between">
@@ -26,7 +38,14 @@ export default async function UploadPage({ params }: { params: Promise<{ code: s
         <Heading>{sg.upload.title}</Heading>
         <p className="text-sm leading-[1.7] text-muted-strong">{sg.upload.intro}</p>
       </div>
-      <UploadForm code={code} />
+      {consented ? (
+        <>
+          <UploadForm code={code} />
+          <MyPending code={code} photos={mine} />
+        </>
+      ) : (
+        <ConsentGate code={code} />
+      )}
       <div className="flex-1" />
       <LinkButton href={`/i/${code}/album`} variant="secondary">
         {sg.upload.album}

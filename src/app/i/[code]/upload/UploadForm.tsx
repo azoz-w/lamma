@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Button, Pill } from "@/components/ui";
 import { sg } from "@/lib/strings/setup-guest";
@@ -31,6 +32,7 @@ export function UploadForm({ code }: { code: string }) {
   const [category, setCategory] = useState<Category | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [phase, setPhase] = useState<"pick" | "sending" | "sent">("pick");
+  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const u = sg.upload;
 
@@ -46,6 +48,7 @@ export function UploadForm({ code }: { code: string }) {
       patch(i, r.ok ? { state: "done" } : { state: "failed", error: r.error });
     }
     setPhase("sent");
+    router.refresh();
   }
 
   if (phase === "sent") {
