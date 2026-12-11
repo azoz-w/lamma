@@ -44,14 +44,17 @@ enum PhotoStatus {
 }
 
 model User {
-  id          String       @id @default(cuid())
-  phone       String       @unique
-  name        String?
-  createdAt   DateTime     @default(now())
-  weddings    Wedding[]
-  memberships Membership[]
-  photos      Photo[]
-  views       PhotoView[]
+  id             String       @id @default(cuid())
+  phone          String       @unique
+  name           String?
+  createdAt      DateTime     @default(now())
+  consentedAt    DateTime?
+  consentVersion String?
+  sessions       Session[]
+  weddings       Wedding[]
+  memberships    Membership[]
+  photos         Photo[]
+  views          PhotoView[]
 }
 
 model Wedding {
@@ -147,4 +150,26 @@ model PhotoView {
 
   @@index([photoId])
   @@index([userId])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime  @default(now())
+  revokedAt  DateTime?
+  userAgent  String?
+
+  @@index([userId])
+}
+
+/// One row per rate-limited action (OTP send / verify). Counted by key within a time window.
+model RateLimitHit {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@index([createdAt])
 }
