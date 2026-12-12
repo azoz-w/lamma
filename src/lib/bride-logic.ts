@@ -104,3 +104,19 @@ export function extFor(contentType: string, storageKey: string): string {
 export function isExpired(expiresAt: Date, now: Date = new Date()): boolean {
   return expiresAt.getTime() <= now.getTime();
 }
+
+/** "قبل ٣ ساعات" style relative time in Arabic with Arabic digits. */
+export function arRelativeTime(then: Date, now: Date = new Date()): string {
+  const s = Math.max(0, Math.floor((now.getTime() - then.getTime()) / 1000));
+  if (s < 60) return "الآن";
+  const unit = (n: number, one: string, two: string, few: string, many: string) =>
+    `قبل ${n === 1 ? one : n === 2 ? two : `${arDigits(n)} ${n <= 10 ? few : many}`}`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return unit(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة");
+  const h = Math.floor(m / 60);
+  if (h < 24) return unit(h, "ساعة", "ساعتين", "ساعات", "ساعة");
+  const d = Math.floor(h / 24);
+  if (d < 30) return unit(d, "يوم", "يومين", "أيام", "يوماً");
+  const mo = Math.floor(d / 30);
+  return unit(mo, "شهر", "شهرين", "أشهر", "شهراً");
+}
