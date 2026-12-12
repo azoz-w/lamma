@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 
 export type PhotoAccessInput = {
-  status: "PENDING" | "APPROVED" | "REJECTED";
+  status: "UPLOADING" | "PENDING" | "APPROVED" | "REJECTED";
   sharedGroupIds: string[];
   wedding: { brideId: string; albumExpiresAt: Date };
 };

@@ -38,6 +38,7 @@ enum PhotoCategory {
 }
 
 enum PhotoStatus {
+  UPLOADING
   PENDING
   APPROVED
   REJECTED
@@ -118,6 +119,8 @@ model Photo {
   category    PhotoCategory
   status      PhotoStatus   @default(PENDING)
   storageKey  String
+  displayKey  String?
+  thumbKey    String?
   contentType String
   bytes       Int
   width       Int
@@ -128,6 +131,7 @@ model Photo {
 
   @@index([weddingId, status])
   @@index([uploaderId])
+  @@index([status, createdAt])
 }
 
 model PhotoShare {
