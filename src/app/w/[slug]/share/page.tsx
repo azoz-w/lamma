@@ -5,6 +5,7 @@ import { requireBride } from "@/lib/bride";
 import { formatDayMonthAr, photosNeedingShare } from "@/lib/bride-logic";
 import { bride as t } from "@/lib/strings/bride";
 import { ShareForm } from "./ShareForm";
+import { Viewers, type PhotoViewers } from "./Viewers";
 
 export default async function SharePage({
   params,
@@ -28,6 +29,28 @@ export default async function SharePage({
       include: { shares: { select: { groupId: true } } },
     }),
   ]);
+  // The bride's own previews are logged too; only guests' views count here.
+  const views = await db.photoView.findMany({
+    where: { photo: { weddingId: wedding.id, status: "APPROVED" }, userId: { not: wedding.brideId } },
+    orderBy: { viewedAt: "desc" },
+    select: { photoId: true, userId: true, viewedAt: true, user: { select: { name: true } } },
+  });
+  const viewersByPhoto = new Map<string, PhotoViewers>();
+  for (const p of approved.filter((p) => p.shares.length > 0)) viewersByPhoto.set(p.id, { id: p.id, total: 0, viewers: [] });
+  const perUser = new Map<string, PhotoViewers["viewers"][number]>();
+  for (const v of views) {
+    const entry = viewersByPhoto.get(v.photoId);
+    if (!entry) continue;
+    entry.total++;
+    const k = `${v.photoId}:${v.userId}`;
+    const u = perUser.get(k);
+    if (u) u.count++;
+    else {
+      const row = { name: v.user.name, count: 1, last: v.viewedAt };
+      perUser.set(k, row);
+      entry.viewers.push(row);
+    }
+  }
   const pending = photosNeedingShare(
     approved.map((p) => ({ id: p.id, sharedGroupIds: p.shares.map((s) => s.groupId) })),
     groups.map((g) => g.id),
@@ -75,6 +98,7 @@ export default async function SharePage({
           expiresLabel={formatDayMonthAr(wedding.albumExpiresAt)}
         />
       )}
+      <Viewers photos={[...viewersByPhoto.values()]} />
     </PageShell>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { GuestSignOut } from "@/components/GuestSignOut";
 import { Heading, PageShell } from "@/components/ui";
 import { getMembershipByInviteCode } from "@/lib/authz";
 import { db } from "@/lib/db";
@@ -64,6 +65,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ code: st
       <Link href="/" className="flex min-h-11 items-center justify-center text-center text-[13px] text-plum underline">
         {sg.album.footer}
       </Link>
+      <GuestSignOut />
     </PageShell>
   );
 }

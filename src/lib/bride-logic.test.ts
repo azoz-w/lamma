@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   arDigits, arNumber, daysUntil, extFor, formatBytesAr, guestsReached, newShareRows,
-  photosNeedingShare, storageLabelAr, storagePercent, waThanksLink,
+  arRelativeTime, photosNeedingShare, storageLabelAr, storagePercent, waThanksLink,
 } from "./bride-logic";
 
 describe("formatting", () => {
@@ -63,5 +63,16 @@ describe("misc", () => {
   it("extension", () => {
     expect(extFor("image/png", "a/b.bin")).toBe("png");
     expect(extFor("image/x", "a/b.tif")).toBe("tif");
+  });
+});
+
+describe("arRelativeTime", () => {
+  const now = new Date("2026-01-10T12:00:00Z");
+  const ago = (ms: number) => arRelativeTime(new Date(now.getTime() - ms), now);
+  it("formats units with Arabic digits", () => {
+    expect(ago(10_000)).toBe("الآن");
+    expect(ago(5 * 60_000)).toBe("قبل ٥ دقائق");
+    expect(ago(2 * 3_600_000)).toBe("قبل ساعتين");
+    expect(ago(3 * 86_400_000)).toBe("قبل ٣ أيام");
   });
 });

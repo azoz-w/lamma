@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ConsoleOtpProvider } from "./otp";
+import { ConsoleOtpProvider, getOtpProvider } from "./otp";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -10,9 +10,16 @@ describe("ConsoleOtpProvider", () => {
     expect(await p.verify("+966500000001", "000000")).toBe(true);
     expect(await p.verify("+966500000001", "123456")).toBe(false);
   });
-  it("rejects everything in production", async () => {
+  it("cannot be constructed in production", () => {
     vi.stubEnv("NODE_ENV", "production");
-    expect(await new ConsoleOtpProvider().verify("+966500000001", "000000")).toBe(false);
+    expect(() => new ConsoleOtpProvider()).toThrow(/production/);
+  });
+  it("getOtpProvider refuses the console provider in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("OTP_PROVIDER", "console");
+    expect(() => getOtpProvider()).toThrow();
+    vi.stubEnv("OTP_PROVIDER", "");
+    expect(() => getOtpProvider()).toThrow();
   });
   it("logs the code on send", async () => {
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
