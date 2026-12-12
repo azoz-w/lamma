@@ -24,7 +24,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ code: st
       ? []
       : await db.photo.findMany({
           where: isBride
-            ? { weddingId: w.id, status: { not: "REJECTED" } }
+            ? { weddingId: w.id, status: { in: ["PENDING", "APPROVED"] } }
             : { weddingId: w.id, status: "APPROVED", shares: { some: { groupId: m.groupId } } },
           orderBy: { createdAt: "desc" },
           select: { id: true, category: true },

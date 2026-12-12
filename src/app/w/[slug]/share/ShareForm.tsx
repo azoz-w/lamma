@@ -49,7 +49,7 @@ export function ShareForm({
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/api/photos/${p.id}/view`} alt="" loading="lazy" className="size-full object-cover" />
+                <img src={`/api/photos/${p.id}/view?size=thumb`} alt="" loading="lazy" className="size-full object-cover" />
                 {on && (
                   <span className="absolute start-1 top-1 size-5 rounded-full bg-plum text-center text-xs leading-5 text-white">
                     ✓

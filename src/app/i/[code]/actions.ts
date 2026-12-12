@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getMembershipByInviteCode } from "@/lib/authz";
 import { CONSENT_VERSION } from "@/lib/consent";
-import * as storage from "@/lib/storage";
+import { deletePhotoObjects } from "@/lib/photo-storage";
 import { requireUser } from "@/lib/session";
 
 export async function rsvpAction(code: string, answer: "YES" | "NO"): Promise<void> {
@@ -37,6 +37,6 @@ export async function deleteOwnPendingPhotoAction(code: string, photoId: string)
     await tx.wedding.update({ where: { id: m.weddingId }, data: { storageUsedBytes: { decrement: photo.bytes } } });
     return true;
   });
-  if (deleted) await storage.delete(photo.storageKey).catch((e) => console.error(e));
+  if (deleted) await deletePhotoObjects(photo);
   revalidatePath(`/i/${code}/upload`);
 }

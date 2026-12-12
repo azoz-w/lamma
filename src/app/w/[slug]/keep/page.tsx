@@ -7,16 +7,17 @@ import { arDigits, isExpired, formatBytesAr, formatDayMonthAr, waThanksLink } fr
 import { bride as t } from "@/lib/strings/bride";
 import { SignOutMenu } from "@/components/SignOutMenu";
 import { EndAlbum } from "./EndAlbum";
+import { DownloadAll } from "./DownloadAll";
 
 export default async function KeepPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { wedding } = await requireBride(slug, `/w/${slug}/keep`);
-  const notRejected = { weddingId: wedding.id, status: { not: "REJECTED" as const } };
+  const notRejected = { weddingId: wedding.id, status: { in: ["PENDING" as const, "APPROVED" as const] } };
   const [received, uploaders, shared, size] = await Promise.all([
     db.photo.count({ where: notRejected }),
     db.photo.groupBy({ by: ["uploaderId"], where: notRejected }),
     db.photo.count({ where: { ...notRejected, shares: { some: {} } } }),
-    db.photo.aggregate({ where: notRejected, _sum: { bytes: true } }),
+    db.photo.aggregate({ where: { weddingId: wedding.id, status: "APPROVED" }, _sum: { bytes: true } }),
   ]);
   const ended = isExpired(wedding.albumExpiresAt);
 
@@ -55,12 +56,7 @@ export default async function KeepPage({ params }: { params: Promise<{ slug: str
       <div className="flex flex-col gap-2.5 rounded-2xl bg-plum px-5 py-[18px] text-white">
         <span className="text-base font-bold">{t.keep.downloadTitle}</span>
         <span className="text-[13px] leading-relaxed text-[#E8DDE6]">{t.keep.downloadBody}</span>
-        <a
-          href={`/api/w/${slug}/download`}
-          className="flex min-h-11 items-center self-start rounded-[10px] bg-white px-4 text-sm font-bold text-plum"
-        >
-          {t.keep.download(formatBytesAr(size._sum.bytes ?? 0))}
-        </a>
+        <DownloadAll slug={slug} label={t.keep.download(formatBytesAr(size._sum.bytes ?? 0))} />
       </div>
 
       <div className="flex flex-col gap-2 rounded-[14px] border border-line bg-white px-4 py-3.5">

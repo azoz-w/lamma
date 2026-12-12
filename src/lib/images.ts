@@ -49,6 +49,22 @@ export async function sanitizeOriginal(buffer: Buffer): Promise<SanitizedImage> 
   }
 }
 
+export const DISPLAY_MAX_WIDTH = 1600;
+export const THUMB_MAX_WIDTH = 480;
+
+/** Un-watermarked JPEG copy no wider than `maxWidth` (applies EXIF rotation, drops metadata). */
+export async function toResizedJpeg(buffer: Buffer, maxWidth: number, quality = 85): Promise<Buffer> {
+  try {
+    return await sharp(buffer)
+      .rotate()
+      .resize({ width: maxWidth, withoutEnlargement: true })
+      .jpeg({ quality })
+      .toBuffer();
+  } catch {
+    throw new UnsupportedImageError();
+  }
+}
+
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
