@@ -8,6 +8,12 @@ export interface OtpProvider {
 export const DEV_CODE = "000000";
 
 export class ConsoleOtpProvider implements OtpProvider {
+  constructor() {
+    // The console provider accepts a well-known code; it must never exist in production.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("ConsoleOtpProvider cannot be used in production; set OTP_PROVIDER=twilio");
+    }
+  }
   async send(phone: string, channel: OtpChannel) {
     console.log(`[otp:console] code for ${phone} via ${channel}: ${DEV_CODE}`);
   }
@@ -49,5 +55,8 @@ export class TwilioVerifyProvider implements OtpProvider {
 }
 
 export function getOtpProvider(): OtpProvider {
+  if (process.env.NODE_ENV === "production" && process.env.OTP_PROVIDER !== "twilio") {
+    throw new Error("OTP_PROVIDER must be twilio in production");
+  }
   return process.env.OTP_PROVIDER === "twilio" ? new TwilioVerifyProvider() : new ConsoleOtpProvider();
 }

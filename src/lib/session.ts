@@ -1,17 +1,14 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { sessionSecret } from "@/lib/env";
 import { evaluateSession, signSessionId, verifySessionCookie } from "@/lib/session-token";
 
 const COOKIE = "lamma_session";
 // The cookie outlives the server-side sliding 30-day idle window; the Session row is the authority.
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 180;
 
-function secret() {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 16) throw new Error("SESSION_SECRET must be set (>= 16 chars)");
-  return s;
-}
+const secret = sessionSecret;
 
 export async function createSession(userId: string) {
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
