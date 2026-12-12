@@ -69,7 +69,7 @@ export function ReviewGrid({ slug, photos }: { slug: string; photos: ReviewPhoto
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`/api/photos/${p.id}/view`} alt="" loading="lazy" className="size-full object-cover" />
+              <img src={`/api/photos/${p.id}/view?size=thumb`} alt="" loading="lazy" className="size-full object-cover" />
               <span
                 className={`absolute start-1.5 top-1.5 size-[22px] rounded-full border-[1.5px] border-white text-center text-[13px] leading-5 text-white ${
                   on ? "bg-plum" : "bg-white/60"

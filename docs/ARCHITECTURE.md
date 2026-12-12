@@ -13,7 +13,7 @@ layout, copy and colours; ignore the `<script type="text/x-dc">` runtime. Match 
 - PostgreSQL 16 via Prisma. Local dev: `scripts/dev-db.sh` starts a local Postgres (binaries in
   `/usr/lib/postgresql/16/bin`) with data in `.data/pg` (gitignored).
 - Server Actions for mutations; Route Handlers only for file upload/download and image streaming.
-- `sharp` for resizing + watermarking; `archiver` for the bride's zip download.
+- `sharp` for resizing + watermarking; `client-zip` builds the bride's zip in her browser; `heic-to` (WASM) converts HEIC in the browser when the browser can't decode it.
 - `zod` for input validation. `vitest` for unit tests.
 
 ## Product rules (MVP)
@@ -41,7 +41,7 @@ layout, copy and colours; ignore the `<script type="text/x-dc">` runtime. Match 
 
 ## Storage
 
-`src/lib/storage.ts` exposes `put(key, buffer|stream, contentType)`, `get(key)`, `delete(key)`.
+`src/lib/storage.ts` exposes `put`, `get`, `delete`, `size`, `presignPut(key, type, length, ttl)` and `presignGet(key, {downloadName, expiresSec})`. Photo bytes never pass through functions to/from the browser (Vercel's 4.5 MB limit): uploads are presigned PUTs to storage, downloads are presigned GETs. The local driver emulates presigning with HMAC tokens on the dev-only `/api/dev-storage/[...key]` route (404 in production). See `docs/R2.md`.
 `STORAGE_DRIVER=local` (default) writes under `.data/uploads`; `STORAGE_DRIVER=s3` uses
 `@aws-sdk/client-s3` with `S3_ENDPOINT`, `S3_BUCKET`, `S3_REGION`, keys (works with Google Cloud
 Storage interop in the Dammam region for production). Originals are never public.
@@ -56,7 +56,7 @@ Storage interop in the Dammam region for production). Originals are never public
 - `Membership` id, weddingId, userId, groupId, role (`BRIDE|GUEST`), rsvp (`PENDING|YES|NO`),
   unique(weddingId, userId)
 - `Photo` id, weddingId, uploaderId, category (`PREP|PARTY|AFTER`), status
-  (`PENDING|APPROVED|REJECTED`), storageKey, contentType, bytes, width, height, createdAt
+  (`UPLOADING|PENDING|APPROVED|REJECTED`; UPLOADING = reserved slot until the upload is completed), storageKey, displayKey?, thumbKey?, contentType, bytes, width, height, createdAt
 - `PhotoShare` photoId, groupId (composite PK)
 - `PhotoView` id, photoId, userId, viewedAt
 
@@ -76,10 +76,11 @@ New weddings get three groups by default: العائلة, الصديقات ال�
 | `/w/[slug]/review` | approve / delete pending photos | Approve |
 | `/w/[slug]/share` | share approved photos with groups | Share |
 | `/w/[slug]/keep` | after the wedding: download all, end album | Keep |
-| `GET /api/photos/[id]/view` | watermarked, resized JPEG (member + shared + not expired, or bride) | — |
-| `GET /api/photos/[id]/original` | bride only | — |
-| `GET /api/w/[slug]/download` | bride only, zip of originals by category | — |
-| `POST /api/i/[code]/upload` | guest upload (multipart) | — |
+| `GET /api/photos/[id]/view[?size=thumb]` | watermarked display copy or thumbnail (member + shared + not expired, or bride) | — |
+| `GET /api/photos/[id]/original` | bride only, 302 to a 5-minute presigned GET | — |
+| `GET /api/w/[slug]/downloads` | bride only, approved photos as `{name, url}` for the browser-built zip | — |
+| `POST /api/i/[code]/uploads` | guest: validate, reserve quota, return presigned PUT | — |
+| `POST /api/i/[code]/uploads/[photoId]/complete` | guest: sanitise, create display + thumb, submit for review | — |
 
 Every `/w/*` page and API checks the signed-in user is that wedding's bride. Every guest route checks
 membership. Authorisation lives in `src/lib/authz.ts`, not scattered in pages.
