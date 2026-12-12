@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireBride } from "@/lib/bride";
-import * as storage from "@/lib/storage";
+import { deletePhotoObjects } from "@/lib/photo-storage";
 
 export async function reviewAction(formData: FormData) {
   const slug = String(formData.get("slug") ?? "");
@@ -17,7 +17,7 @@ export async function reviewAction(formData: FormData) {
   // Only this wedding's still-pending photos can be affected.
   const photos = await db.photo.findMany({
     where: { id: { in: ids }, weddingId: wedding.id, status: "PENDING" },
-    select: { id: true, bytes: true, storageKey: true },
+    select: { id: true, bytes: true, storageKey: true, displayKey: true, thumbKey: true },
   });
   const photoIds = photos.map((p) => p.id);
 
@@ -40,7 +40,7 @@ export async function reviewAction(formData: FormData) {
       data: { storageUsedBytes: next < BigInt(0) ? BigInt(0) : next },
     });
   });
-  await Promise.all(photos.map((p) => storage.delete(p.storageKey).catch(() => undefined)));
+  await Promise.all(photos.map((p) => deletePhotoObjects(p)));
   revalidatePath(`/w/${slug}`, "layout");
   redirect(`/w/${slug}/review?deleted=${photos.length}`);
 }

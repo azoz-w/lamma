@@ -41,7 +41,7 @@ export function AlbumGrid({ photos }: { photos: P[] }) {
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={`/api/photos/${p.id}/view`}
+                src={`/api/photos/${p.id}/view?size=thumb`}
                 alt=""
                 loading="lazy"
                 draggable={false}

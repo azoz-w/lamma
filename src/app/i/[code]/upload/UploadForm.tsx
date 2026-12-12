@@ -5,28 +5,17 @@ import { useRef, useState } from "react";
 import { Button, Pill } from "@/components/ui";
 import { sg } from "@/lib/strings/setup-guest";
 import { CATEGORIES, type Category } from "@/lib/upload-validate";
+import { runPool, uploadPhoto, type Phase } from "@/lib/upload-client";
 
-type Item = { file: File; state: "waiting" | "uploading" | "done" | "failed"; error?: string };
+type Item = {
+  file: File;
+  state: "waiting" | "uploading" | "done" | "failed";
+  phase?: Phase;
+  pct: number;
+  error?: string;
+};
 
-function send(code: string, file: File, category: Category): Promise<{ ok: boolean; error?: string }> {
-  return new Promise((resolve) => {
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("category", category);
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", `/api/i/${code}/upload`);
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) return resolve({ ok: true });
-      let error = sg.upload.failed;
-      try {
-        error = JSON.parse(xhr.responseText).error ?? error;
-      } catch {}
-      resolve({ ok: false, error });
-    };
-    xhr.onerror = () => resolve({ ok: false, error: sg.upload.failed });
-    xhr.send(fd);
-  });
-}
+const PARALLEL = 3;
 
 export function UploadForm({ code }: { code: string }) {
   const [category, setCategory] = useState<Category | null>(null);
@@ -41,12 +30,16 @@ export function UploadForm({ code }: { code: string }) {
   async function run() {
     if (!category) return;
     setPhase("sending");
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].state === "done") continue;
-      patch(i, { state: "uploading", error: undefined });
-      const r = await send(code, items[i].file, category);
-      patch(i, r.ok ? { state: "done" } : { state: "failed", error: r.error });
-    }
+    const todo = items.map((_, i) => i).filter((i) => items[i].state !== "done");
+    await runPool(todo, PARALLEL, async (i) => {
+      patch(i, { state: "uploading", phase: "uploading", pct: 0, error: undefined });
+      try {
+        await uploadPhoto(code, items[i].file, category, (ph, pct) => patch(i, { phase: ph, pct }));
+        patch(i, { state: "done", pct: 100 });
+      } catch (e) {
+        patch(i, { state: "failed", error: e instanceof Error ? e.message : u.failed });
+      }
+    });
     setPhase("sent");
     router.refresh();
   }
@@ -101,12 +94,12 @@ export function UploadForm({ code }: { code: string }) {
         <input
           ref={input}
           type="file"
-          accept="image/*"
+          accept="image/*,.heic,.heif"
           multiple
           hidden
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []);
-            setItems(files.map((file) => ({ file, state: "waiting" })));
+            setItems(files.map((file) => ({ file, state: "waiting", pct: 0 })));
             e.target.value = "";
           }}
         />
@@ -130,13 +123,39 @@ export function UploadForm({ code }: { code: string }) {
             <p className="text-sm font-semibold">{u.count(items.length)}</p>
             <ul className="flex flex-col gap-1.5">
               {items.map((it, i) => (
-                <li key={i} className="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2 text-[13px]">
-                  <span dir="ltr" className="truncate">{it.file.name}</span>
-                  <span
-                    className={`flex-none ${it.state === "failed" ? "text-danger" : it.state === "done" ? "text-success" : "text-muted"}`}
-                  >
-                    {it.state === "waiting" ? u.waiting : it.state === "uploading" ? u.uploading : it.state === "done" ? u.done : u.failed}
-                  </span>
+                <li key={i} className="flex flex-col gap-1.5 rounded-lg bg-white px-3 py-2 text-[13px]">
+                  <div className="flex items-center justify-between gap-3">
+                    <span dir="ltr" className="truncate">{it.file.name}</span>
+                    <span
+                      className={`flex-none ${it.state === "failed" ? "text-danger" : it.state === "done" ? "text-success" : "text-muted"}`}
+                    >
+                      {it.state === "waiting"
+                        ? u.waiting
+                        : it.state === "done"
+                          ? u.done
+                          : it.state === "failed"
+                            ? u.failed
+                            : it.phase === "converting"
+                              ? u.converting
+                              : it.phase === "processing"
+                                ? u.processing
+                                : it.phase === "retrying"
+                                  ? u.retrying
+                                  : u.percent(it.pct)}
+                    </span>
+                  </div>
+                  {it.state === "uploading" && (
+                    <div
+                      role="progressbar"
+                      aria-valuenow={it.pct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="h-1.5 overflow-hidden rounded-full bg-plum-soft"
+                    >
+                      <div className="h-full bg-plum transition-[width]" style={{ width: `${it.pct}%` }} />
+                    </div>
+                  )}
+                  {it.state === "failed" && it.error && <span className="text-xs text-danger">{it.error}</span>}
                 </li>
               ))}
             </ul>
