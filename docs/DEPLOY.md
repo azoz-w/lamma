@@ -62,6 +62,15 @@ If you use Preview deployments, give them a separate Neon branch/database; never
 | `S3_SECRET_ACCESS_KEY` | `xxxxxxxx` | R2 API token | yes |
 | `NEXT_PUBLIC_STORAGE_ORIGIN` | `https://<accountid>.r2.cloudflarestorage.com` | same as `S3_ENDPOINT` (origin only, no path); allows browser uploads in the CSP | no |
 
+Optional variables:
+
+| Name | Example | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | `https://lamma-gilt.vercel.app` | Base URL for link previews (`metadataBase`) and robots; falls back to Vercel's `VERCEL_PROJECT_PRODUCTION_URL`. Baked in at build time. |
+| `ADMIN_PHONES` | `0500000001,0500000002` | Phones (any Saudi format) allowed into `/admin`; everyone else gets a 404. Unset = nobody. |
+| `SUPPORT_WHATSAPP` | `966500000000` | Digits only; shows a "تواصلي معنا" wa.me link on the landing, invite and privacy pages. Hidden if unset. |
+| `SUPPORT_EMAIL` | `help@example.com` | Contact email in the privacy policy; the line is hidden if unset. |
+
 `NEXT_PUBLIC_*` values are baked in at build time; changing it needs a redeploy. Vercel's Cron sends `CRON_SECRET` automatically as `Authorization: Bearer ...`.
 
 Generate secrets locally: `openssl rand -base64 32`.

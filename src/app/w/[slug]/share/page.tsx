@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { PageShell, Heading, buttonClass } from "@/components/ui";
+import { PageShell, Heading, buttonClass, EmptyState } from "@/components/ui";
 import { db } from "@/lib/db";
 import { requireBride } from "@/lib/bride";
 import { formatDayMonthAr, photosNeedingShare } from "@/lib/bride-logic";
 import { getOrigin } from "@/lib/origin";
 import { inviteUrl, waLink } from "@/lib/wa";
+import { launch } from "@/lib/strings/launch";
 import { bride as t } from "@/lib/strings/bride";
 import { ShareForm } from "./ShareForm";
 import { Viewers, type PhotoViewers } from "./Viewers";
@@ -106,8 +107,12 @@ export default async function SharePage({
       )}
 
       {pending.length === 0 ? (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-sm text-muted-strong">{t.share.nothing}</p>
+        <div className="flex flex-col items-stretch gap-2">
+          {approved.length === 0 ? (
+            <EmptyState title={launch.empty.share.title} body={launch.empty.share.body} />
+          ) : (
+            <p className="text-sm text-muted-strong">{t.share.nothing}</p>
+          )}
           <Link href={`/w/${slug}/review`} className="flex min-h-11 items-center text-sm font-semibold text-plum">
             {t.share.goReview}
           </Link>

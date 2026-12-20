@@ -4,7 +4,7 @@ import { GuestSignOut } from "@/components/GuestSignOut";
 import { Heading, PageShell } from "@/components/ui";
 import { getMembershipByInviteCode } from "@/lib/authz";
 import { db } from "@/lib/db";
-import { daysLeft } from "@/lib/format";
+import { daysLeft, kashida } from "@/lib/format";
 import { isAlbumExpired } from "@/lib/wedding-logic";
 import { bride as bt } from "@/lib/strings/bride";
 import { requireUser } from "@/lib/session";
@@ -44,7 +44,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ code: st
         <span className="text-[13px] text-muted">{sg.album.sharedWith(m.group.name)}</span>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Heading className="text-[34px]">{sg.album.title(w.brideName)}</Heading>
+        <Heading className="text-[34px]">{sg.album.title(kashida(w.brideName))}</Heading>
         {!expired && <p className="text-sm text-muted-strong">{sg.album.count(photos.length)}</p>}
       </div>
       {expired && !isBride ? (
