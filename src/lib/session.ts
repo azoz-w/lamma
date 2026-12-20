@@ -5,7 +5,7 @@ import { sessionSecret } from "@/lib/env";
 import { evaluateSession, signSessionId, verifySessionCookie } from "@/lib/session-token";
 
 const COOKIE = "lamma_session";
-// The cookie outlives the server-side sliding 30-day idle window; the Session row is the authority.
+// The cookie outlives the server-side sliding idle window (SESSION_TTL_DAYS); the Session row is the authority.
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 180;
 
 const secret = sessionSecret;

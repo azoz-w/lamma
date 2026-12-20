@@ -178,3 +178,18 @@ model RateLimitHit {
   @@index([key, createdAt])
   @@index([createdAt])
 }
+
+/// A one-time login code we issued ourselves (WhatsApp Cloud API). Only an HMAC of the code is kept.
+model OtpCode {
+  id         String    @id @default(cuid())
+  phone      String
+  codeHash   String
+  channel    String
+  expiresAt  DateTime
+  attempts   Int       @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([createdAt])
+}

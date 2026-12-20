@@ -26,7 +26,7 @@ describe("evaluateSession", () => {
   it("accepts a fresh session without touching", () => {
     expect(evaluateSession({ revokedAt: null, lastSeenAt: ago(1000) }, now)).toBe("valid");
   });
-  it("slides: touches an older active session, expires after 30 idle days", () => {
+  it("slides: touches an older active session, expires after SESSION_TTL_DAYS idle days", () => {
     expect(evaluateSession({ revokedAt: null, lastSeenAt: ago(60 * 60 * 1000) }, now)).toBe("touch");
     expect(evaluateSession({ revokedAt: null, lastSeenAt: ago(SESSION_TTL_MS - 1000) }, now)).toBe("touch");
     expect(evaluateSession({ revokedAt: null, lastSeenAt: ago(SESSION_TTL_MS + 1000) }, now)).toBe("invalid");
