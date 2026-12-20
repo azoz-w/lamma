@@ -44,6 +44,14 @@ export default async function KeepPage({ params }: { params: Promise<{ slug: str
         <p className="text-sm text-muted-strong">{t.keep.congrats(wedding.brideName)}</p>
       </div>
 
+      <p
+        role="note"
+        data-testid="download-before"
+        className="rounded-xl border border-gold bg-[#FBF3E4] px-3.5 py-3 text-[13px] leading-relaxed text-ink"
+      >
+        {ended ? t.keep.downloadBeforeEnded : t.keep.downloadBefore(formatDayMonthAr(wedding.albumExpiresAt))}
+      </p>
+
       <div className="grid grid-cols-3 gap-2">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col gap-0.5 rounded-[14px] border border-line bg-white p-3">
@@ -82,6 +90,9 @@ export default async function KeepPage({ params }: { params: Promise<{ slug: str
           {t.keep.thanksButton}
         </a>
       </div>
+      <Link href={`/w/${slug}/delete`} className="flex min-h-11 items-center text-sm text-danger">
+        {t.keep.deleteLink}
+      </Link>
       <SignOutMenu />
     </PageShell>
   );

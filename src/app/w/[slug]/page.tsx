@@ -3,6 +3,7 @@ import { PageShell, Heading, Card } from "@/components/ui";
 import { BrideNav } from "@/components/BrideNav";
 import { db } from "@/lib/db";
 import { requireBride } from "@/lib/bride";
+import { albumDaysLeft, isAlbumExpired } from "@/lib/wedding-logic";
 import { arDigits, daysUntil, storageLabelAr, storagePercent } from "@/lib/bride-logic";
 import { bride as t } from "@/lib/strings/bride";
 
@@ -30,7 +31,10 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
   return (
     <PageShell className="gap-4 px-6">
       <div className="flex flex-col gap-1">
-        <p className="text-[13px] text-muted">{days >= 0 ? t.dash.daysBefore(days) : t.dash.after}</p>
+        <p className="text-[13px] text-muted">
+          {days >= 0 ? t.dash.daysBefore(days) : isAlbumExpired(wedding.albumExpiresAt) ? t.dash.albumEnded : t.dash.after}
+          {days < 0 && !isAlbumExpired(wedding.albumExpiresAt) && ` · ${t.dash.albumLeft(albumDaysLeft(wedding.albumExpiresAt))}`}
+        </p>
         <Heading className="text-4xl">{t.dash.hello(wedding.brideName)}</Heading>
       </div>
 
@@ -66,6 +70,12 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
         </Card>
       </div>
 
+      {days >= 0 && (
+        <p className="text-xs text-muted" data-testid="album-expiry">
+          {isAlbumExpired(wedding.albumExpiresAt) ? t.dash.albumEnded : t.dash.albumLeft(albumDaysLeft(wedding.albumExpiresAt))}
+        </p>
+      )}
+
       <Card className="flex flex-col gap-2 rounded-[14px] px-4 py-3.5">
         <div className="flex justify-between text-[13px]">
           <span className="font-semibold">{t.dash.storage}</span>
@@ -95,12 +105,18 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
         ))}
       </div>
 
+      <Link href={`/w/${slug}/groups`} className="flex min-h-11 items-center text-sm text-plum">
+        {t.dash.manageGroups}
+      </Link>
+      <Link href={`/w/${slug}/settings`} className="flex min-h-11 items-center text-sm text-plum">
+        {t.dash.settings}
+      </Link>
       <Link href={`/w/${slug}/keep`} className="flex min-h-11 items-center text-sm text-plum">
         {t.dash.keep}
       </Link>
 
       <div className="flex-1" />
-      <BrideNav slug={slug} active="home" inviteCode={groups[0]?.inviteCode} />
+      <BrideNav slug={slug} active="home" />
     </PageShell>
   );
 }

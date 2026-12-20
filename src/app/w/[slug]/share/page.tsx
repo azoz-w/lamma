@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { PageShell, Heading } from "@/components/ui";
+import { PageShell, Heading, buttonClass } from "@/components/ui";
 import { db } from "@/lib/db";
 import { requireBride } from "@/lib/bride";
 import { formatDayMonthAr, photosNeedingShare } from "@/lib/bride-logic";
+import { getOrigin } from "@/lib/origin";
+import { inviteUrl, waLink } from "@/lib/wa";
 import { bride as t } from "@/lib/strings/bride";
 import { ShareForm } from "./ShareForm";
 import { Viewers, type PhotoViewers } from "./Viewers";
@@ -12,7 +14,7 @@ export default async function SharePage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ shared?: string; reached?: string }>;
+  searchParams: Promise<{ shared?: string; reached?: string; groups?: string }>;
 }) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -57,6 +59,8 @@ export default async function SharePage({
   );
   const shared = Number(sp.shared);
   const reached = Number(sp.reached);
+  const origin = process.env.NEXT_PUBLIC_APP_URL || (await getOrigin());
+  const justShared = shared > 0 ? groups.filter((g) => (sp.groups ?? "").split(",").includes(g.id)) : [];
 
   return (
     <PageShell className="gap-4 px-6">
@@ -80,6 +84,24 @@ export default async function SharePage({
           <Link href={`/w/${slug}/keep`} className="text-[13px] font-semibold text-success">
             {t.share.keepLink}
           </Link>
+        </div>
+      )}
+
+      {justShared.length > 0 && (
+        <div className="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4" data-testid="share-wa">
+          <p className="text-[15px] font-bold">{t.shareWa.title}</p>
+          <p className="text-[13px] leading-relaxed text-muted-strong">{t.shareWa.body}</p>
+          {justShared.map((g) => (
+            <a
+              key={g.id}
+              href={waLink(t.shareWa.message(`${inviteUrl(origin, g.inviteCode)}/album`))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClass("primary", "!min-h-11 text-sm")}
+            >
+              {t.shareWa.button(g.name)}
+            </a>
+          ))}
         </div>
       )}
 
