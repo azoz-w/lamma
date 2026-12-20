@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Heading, PageShell } from "@/components/ui";
 import { ar } from "@/lib/strings/ar";
 import { LoginForm } from "./LoginForm";
-import { smsAvailable } from "@/lib/otp";
+import { primaryChannel, smsAvailable } from "@/lib/otp";
 import { safeNext } from "@/lib/safe-next";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <Heading>{ar.login.title}</Heading>
         <p className="text-[15px] leading-[1.7] text-muted-strong">{ar.login.intro}</p>
       </div>
-      <LoginForm next={safeNext(next)} smsAvailable={smsAvailable()} />
+      <LoginForm next={safeNext(next)} smsAvailable={smsAvailable()} primary={primaryChannel()} />
       <div className="flex-1" />
       <p className="text-center text-xs leading-[1.7] text-muted">{ar.login.footer}</p>
     </PageShell>

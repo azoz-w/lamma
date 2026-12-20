@@ -158,6 +158,14 @@ export function smsAvailable(env: Env = process.env): boolean {
   return env.OTP_PROVIDER === "twilio" || twilioConfigured(env);
 }
 
+/**
+ * Channel the login page tries first. With Twilio alone, WhatsApp through Verify needs a separate
+ * sender setup, so SMS is primary; with Meta (or the dev console) WhatsApp is primary and cheapest.
+ */
+export function primaryChannel(env: Env = process.env): OtpChannel {
+  return env.OTP_PROVIDER === "twilio" ? "sms" : "whatsapp";
+}
+
 export function getOtpProvider(env: Env = process.env): OtpProvider {
   const kind = env.OTP_PROVIDER;
   if (env.NODE_ENV === "production" && kind !== "twilio" && kind !== "meta") {

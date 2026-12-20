@@ -6,7 +6,16 @@ import { Button, Input, Label } from "@/components/ui";
 import { ar } from "@/lib/strings/ar";
 import { sendCodeAction, verifyCodeAction, type SendState, type VerifyState } from "./actions";
 
-export function LoginForm({ next, smsAvailable }: { next: string; smsAvailable: boolean }) {
+export function LoginForm({
+  next,
+  smsAvailable,
+  primary = "whatsapp",
+}: {
+  next: string;
+  smsAvailable: boolean;
+  /** First channel tried; SMS is offered as a fallback only when this is WhatsApp. */
+  primary?: "whatsapp" | "sms";
+}) {
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [sent, setSent] = useState<SendState>({ ok: false });
 
@@ -75,7 +84,7 @@ export function LoginForm({ next, smsAvailable }: { next: string; smsAvailable: 
         {verifyState.error && <p role="alert" className="text-sm text-danger">{verifyState.error}</p>}
         <Button type="submit" disabled={verifying}>{ar.login.confirm}</Button>
         <Button variant="ghost" onClick={() => setStep("phone")}>{ar.login.changePhone}</Button>
-        {smsAvailable && sent.channel !== "sms" && (
+        {smsAvailable && primary === "whatsapp" && sent.channel !== "sms" && (
           <p className="text-center text-sm text-muted">
             {ar.login.smsFallbackPrompt}{" "}
             <button type="submit" form="sms-form" disabled={sending} className="font-semibold text-plum underline">
@@ -111,8 +120,8 @@ export function LoginForm({ next, smsAvailable }: { next: string; smsAvailable: 
         </div>
       </div>
       {sendState.error && <p role="alert" className="text-sm text-danger">{sendState.error}</p>}
-      <Button type="submit" name="channel" value="whatsapp" disabled={sending}>{ar.login.send}</Button>
-      {smsAvailable && sendState.error && (
+      <Button type="submit" name="channel" value={primary} disabled={sending}>{ar.login.send}</Button>
+      {smsAvailable && primary === "whatsapp" && sendState.error && (
         <button type="submit" name="channel" value="sms" disabled={sending} className="text-center text-sm font-semibold text-plum underline">
           {ar.login.smsFallback}
         </button>

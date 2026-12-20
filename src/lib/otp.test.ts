@@ -124,3 +124,12 @@ describe("provider selection", () => {
     await expect(new MetaOtpProvider(wa, null).send("+966500000001", "sms")).rejects.toBeInstanceOf(OtpSendError);
   });
 });
+
+describe("primaryChannel", () => {
+  it("uses SMS first with Twilio only, WhatsApp otherwise", async () => {
+    const { primaryChannel } = await import("@/lib/otp");
+    expect(primaryChannel({ OTP_PROVIDER: "twilio" } as never)).toBe("sms");
+    expect(primaryChannel({ OTP_PROVIDER: "meta" } as never)).toBe("whatsapp");
+    expect(primaryChannel({ OTP_PROVIDER: "console" } as never)).toBe("whatsapp");
+  });
+});
