@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Pill } from "@/components/ui";
+import { EmptyState, Pill } from "@/components/ui";
+import { launch } from "@/lib/strings/launch";
 import { sg } from "@/lib/strings/setup-guest";
 
 type P = { id: string; category: "PREP" | "PARTY" | "AFTER" };
@@ -27,8 +28,10 @@ export function AlbumGrid({ photos }: { photos: P[] }) {
           </Pill>
         ))}
       </div>
-      {shown.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted">{photos.length === 0 ? a.empty : a.emptyTab}</p>
+      {photos.length === 0 ? (
+        <EmptyState title={launch.empty.album.title} body={launch.empty.album.body} />
+      ) : shown.length === 0 ? (
+        <p className="py-6 text-center text-sm text-muted">{a.emptyTab}</p>
       ) : (
         <div className="grid grid-cols-3 gap-1.5" onContextMenu={block}>
           {shown.map((p) => (

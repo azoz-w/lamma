@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { reviewAction } from "./actions";
+import { EmptyState } from "@/components/ui";
+import { launch } from "@/lib/strings/launch";
 import { bride as t } from "@/lib/strings/bride";
 
 type Cat = "PREP" | "PARTY" | "AFTER";
@@ -83,7 +85,11 @@ export function ReviewGrid({ slug, photos }: { slug: string; photos: ReviewPhoto
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-8 text-center text-sm text-muted">{t.review.empty}</p>
+        photos.length === 0 ? (
+          <EmptyState title={launch.empty.review.title} body={launch.empty.review.body} />
+        ) : (
+          <p className="py-8 text-center text-sm text-muted">{t.review.empty}</p>
+        )
       ) : (
         <p className="text-xs text-muted">
           {t.review.from(names)}
