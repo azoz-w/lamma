@@ -31,12 +31,22 @@ layout, copy and colours; ignore the `<script type="text/x-dc">` runtime. Match 
 
 ## Auth
 
-- Phone number + one-time code. `OTP_PROVIDER=twilio` uses Twilio Verify (channel `whatsapp` or
-  `sms`, chosen by the user); `OTP_PROVIDER=console` (dev/test default) logs the code and accepts
-  `000000` when `NODE_ENV !== 'production'`.
-- Session: signed JWT (`jose`, `SESSION_SECRET`) in an httpOnly, secure, sameSite=lax cookie, 30 days.
+- Phone number + one-time code, WhatsApp by default; SMS is only a fallback link ("لم يصلك الرمز؟").
+- `OTP_PROVIDER` selects the provider (`src/lib/otp.ts`):
+  - `meta` (cheapest): we generate the code ourselves (`OtpCode`: HMAC-SHA256 hash with
+    `SESSION_SECRET`, 10 min expiry, max 5 attempts, single use; a new code invalidates earlier
+    ones; rows pruned daily) and send it as a WhatsApp authentication template via the Cloud API
+    (`WhatsAppCloudProvider`, see `docs/WHATSAPP.md`). SMS goes through Twilio Verify only if
+    `TWILIO_*` is set; otherwise the SMS link is hidden.
+  - `twilio`: Twilio Verify for both channels (the user's choice is the fallback link).
+  - `console` (dev/test default): logs the code, accepts `000000` when `NODE_ENV !== 'production'`.
+- Rate limits (`src/lib/rate-limit.ts`) apply to sending and verifying, per phone and per IP.
+- Session: signed cookie (`SESSION_SECRET`) pointing at a `Session` row; sliding idle expiry of
+  `SESSION_TTL_DAYS` (90, `src/lib/session-token.ts`), also used by the daily cron cleanup.
 - Phones normalised to E.164 (`+9665XXXXXXXX`).
-- Env: `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID`. Never commit secrets;
+- Env: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (+ optional `WHATSAPP_TEMPLATE`,
+  `WHATSAPP_API_VERSION`) for `meta`; `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`,
+  `TWILIO_VERIFY_SERVICE_SID` for `twilio` (or the SMS fallback). Never commit secrets;
   keep `.env.example` up to date.
 
 ## Storage
