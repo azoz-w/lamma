@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Heading, LinkButton, PageShell } from "@/components/ui";
+import { SupportLink } from "@/components/SupportLink";
 import { ar } from "@/lib/strings/ar";
 import { sg } from "@/lib/strings/setup-guest";
 
@@ -36,6 +37,10 @@ export default function Home() {
           {l.cta}
         </LinkButton>
         <p className="text-center text-xs text-muted">{l.note}</p>
+        <div className="flex items-center justify-center gap-4 text-xs">
+          <Link href="/privacy" className="flex min-h-11 items-center text-muted underline">{ar.privacy.title}</Link>
+          <SupportLink />
+        </div>
       </div>
     </PageShell>
   );
