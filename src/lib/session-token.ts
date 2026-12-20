@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Sliding idle window: a session unused for this long is dead. Shared with the daily cron cleanup. */
+export const SESSION_TTL_DAYS = 90;
+export const SESSION_TTL_MS = SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
 /** lastSeenAt is only rewritten when older than this, to avoid a write on every request. */
 export const TOUCH_AFTER_MS = 10 * 60 * 1000;
 
@@ -22,7 +24,7 @@ export function verifySessionCookie(value: string | undefined, secret: string): 
 
 export type SessionRow = { revokedAt: Date | null; lastSeenAt: Date };
 
-/** Sliding expiry: valid unless revoked or idle for more than 30 days. */
+/** Sliding expiry: valid unless revoked or idle for more than SESSION_TTL_DAYS. */
 export function evaluateSession(row: SessionRow | null, now = new Date()): "invalid" | "valid" | "touch" {
   if (!row || row.revokedAt) return "invalid";
   const idle = now.getTime() - row.lastSeenAt.getTime();

@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Button, Input, Label, Pill } from "@/components/ui";
+import { Button, Input, Label } from "@/components/ui";
 import { ar } from "@/lib/strings/ar";
 import { sendCodeAction, verifyCodeAction, type SendState, type VerifyState } from "./actions";
 
-export function LoginForm({ next }: { next: string }) {
-  const [channel, setChannel] = useState<"whatsapp" | "sms">("whatsapp");
+export function LoginForm({
+  next,
+  smsAvailable,
+  primary = "whatsapp",
+}: {
+  next: string;
+  smsAvailable: boolean;
+  /** First channel tried; SMS is offered as a fallback only when this is WhatsApp. */
+  primary?: "whatsapp" | "sms";
+}) {
   const [step, setStep] = useState<"phone" | "code">("phone");
   const [sent, setSent] = useState<SendState>({ ok: false });
 
@@ -30,6 +38,11 @@ export function LoginForm({ next }: { next: string }) {
   if (step === "code") {
     const channelName = sent.channel === "sms" ? ar.login.sms : ar.login.whatsapp;
     return (
+      <>
+      <form id="sms-form" action={sendAction} hidden>
+        <input type="hidden" name="phone" value={sent.phone} />
+        <input type="hidden" name="channel" value="sms" />
+      </form>
       <form action={verifyAction} className="flex flex-col gap-[18px]">
         <input type="hidden" name="phone" value={sent.phone} />
         <input type="hidden" name="next" value={next} />
@@ -71,13 +84,22 @@ export function LoginForm({ next }: { next: string }) {
         {verifyState.error && <p role="alert" className="text-sm text-danger">{verifyState.error}</p>}
         <Button type="submit" disabled={verifying}>{ar.login.confirm}</Button>
         <Button variant="ghost" onClick={() => setStep("phone")}>{ar.login.changePhone}</Button>
+        {smsAvailable && primary === "whatsapp" && sent.channel !== "sms" && (
+          <p className="text-center text-sm text-muted">
+            {ar.login.smsFallbackPrompt}{" "}
+            <button type="submit" form="sms-form" disabled={sending} className="font-semibold text-plum underline">
+              {ar.login.smsFallback}
+            </button>
+          </p>
+        )}
+        {sendState.error && <p role="alert" className="text-sm text-danger">{sendState.error}</p>}
       </form>
+      </>
     );
   }
 
   return (
     <form action={sendAction} className="flex flex-col gap-[18px]">
-      <input type="hidden" name="channel" value={channel} />
       <div className="flex flex-col gap-2">
         <Label htmlFor="phone">{ar.login.phoneLabel}</Label>
         <div
@@ -97,19 +119,13 @@ export function LoginForm({ next }: { next: string }) {
           />
         </div>
       </div>
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold">{ar.login.channelLabel}</p>
-        <div className="flex gap-2.5">
-          <Pill className="flex-1 rounded-xl" selected={channel === "whatsapp"} onClick={() => setChannel("whatsapp")}>
-            {ar.login.whatsapp}
-          </Pill>
-          <Pill className="flex-1 rounded-xl" selected={channel === "sms"} onClick={() => setChannel("sms")}>
-            {ar.login.sms}
-          </Pill>
-        </div>
-      </div>
       {sendState.error && <p role="alert" className="text-sm text-danger">{sendState.error}</p>}
-      <Button type="submit" disabled={sending}>{ar.login.send}</Button>
+      <Button type="submit" name="channel" value={primary} disabled={sending}>{ar.login.send}</Button>
+      {smsAvailable && primary === "whatsapp" && sendState.error && (
+        <button type="submit" name="channel" value="sms" disabled={sending} className="text-center text-sm font-semibold text-plum underline">
+          {ar.login.smsFallback}
+        </button>
+      )}
     </form>
   );
 }
