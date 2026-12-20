@@ -5,6 +5,8 @@ import { Heading, PageShell } from "@/components/ui";
 import { getMembershipByInviteCode } from "@/lib/authz";
 import { db } from "@/lib/db";
 import { daysLeft } from "@/lib/format";
+import { isAlbumExpired } from "@/lib/wedding-logic";
+import { bride as bt } from "@/lib/strings/bride";
 import { requireUser } from "@/lib/session";
 import { sg } from "@/lib/strings/setup-guest";
 import { AlbumGrid } from "./AlbumGrid";
@@ -16,7 +18,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ code: st
   if (!m) redirect(`/i/${code}`);
   const w = m.wedding;
   const isBride = w.brideId === user.id;
-  const expired = daysLeft(w.albumExpiresAt) === 0;
+  const expired = isAlbumExpired(w.albumExpiresAt);
 
   // Mirrors canViewPhotoRule: bride sees all; a guest only APPROVED photos shared with her group, until expiry.
   const photos =
@@ -46,9 +48,11 @@ export default async function AlbumPage({ params }: { params: Promise<{ code: st
         {!expired && <p className="text-sm text-muted-strong">{sg.album.count(photos.length)}</p>}
       </div>
       {expired && !isBride ? (
-        <p role="status" className="rounded-xl bg-plum-soft p-4 text-sm leading-[1.7]">
-          {sg.album.expired}
-        </p>
+        <div role="status" data-testid="album-expired" className="flex flex-col gap-2 rounded-2xl bg-plum-soft p-5 text-center">
+          <p className="text-lg font-bold">{bt.expired.title}</p>
+          <p className="text-sm leading-[1.8]">{bt.expired.body(w.brideName)}</p>
+          <p className="text-[13px] leading-[1.7] text-muted-strong">{bt.expired.hint}</p>
+        </div>
       ) : (
         <>
           <div className="flex items-center gap-2.5 rounded-xl bg-plum-soft px-3.5 py-3">

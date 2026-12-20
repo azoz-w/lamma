@@ -4,17 +4,15 @@ import { bride } from "@/lib/strings/bride";
 export function BrideNav({
   slug,
   active,
-  inviteCode,
 }: {
   slug: string;
   active: "home" | "photos" | "share" | "invite";
-  inviteCode?: string;
 }) {
   const items = [
     { key: "home", label: bride.nav.home, href: `/w/${slug}` },
     { key: "photos", label: bride.nav.photos, href: `/w/${slug}/review` },
     { key: "share", label: bride.nav.share, href: `/w/${slug}/share` },
-    { key: "invite", label: bride.nav.invite, href: inviteCode ? `/i/${inviteCode}` : `/w/${slug}` },
+    { key: "invite", label: bride.nav.invite, href: `/w/${slug}/groups` },
   ] as const;
   return (
     <nav aria-label={bride.nav.menu} className="grid grid-cols-4 border-t border-line pt-2.5">

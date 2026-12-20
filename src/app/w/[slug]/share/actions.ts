@@ -33,5 +33,5 @@ export async function shareAction(formData: FormData) {
   await db.photoShare.createMany({ data: rows, skipDuplicates: true });
   const reached = guestsReached(members, validGroups);
   revalidatePath(`/w/${slug}`, "layout");
-  redirect(`/w/${slug}/share?shared=${photos.length}&reached=${reached}`);
+  redirect(`/w/${slug}/share?shared=${photos.length}&reached=${reached}&groups=${validGroups.join(",")}`);
 }
