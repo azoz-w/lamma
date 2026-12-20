@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { getOtpProvider } from "@/lib/otp";
+import { getOtpProvider, OtpSendError, smsAvailable } from "@/lib/otp";
 import { normalizePhone } from "@/lib/phone";
 import { safeNext } from "@/lib/safe-next";
 import { CONSENT_VERSION, hasCurrentConsent } from "@/lib/consent";
@@ -17,13 +17,14 @@ export async function sendCodeAction(_prev: SendState, formData: FormData): Prom
   const phone = normalizePhone(String(formData.get("phone") ?? ""));
   if (!phone) return { ok: false, error: ar.login.errPhone };
   const channel = formData.get("channel") === "sms" ? "sms" : "whatsapp";
+  if (channel === "sms" && !smsAvailable()) return { ok: false, error: ar.login.errSmsUnavailable };
   const limited = await limitOtp("send", phone);
   if (!limited.ok) return { ok: false, error: ar.login.errLimited(limited.retryAfterMs) };
   try {
     await getOtpProvider().send(phone, channel);
   } catch (e) {
     console.error(e);
-    return { ok: false, error: ar.login.errSend };
+    return { ok: false, error: e instanceof OtpSendError ? e.userMessage : ar.login.errSend };
   }
   const user = await db.user.findUnique({ where: { phone } });
   return { ok: true, phone, channel, needsName: !user?.name, needsConsent: !user || !hasCurrentConsent(user) };

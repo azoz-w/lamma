@@ -11,10 +11,7 @@ const base = z.object({
 /** Extra rules for production: real OTP, real storage, a strong session secret. */
 const production = base.extend({
   SESSION_SECRET: z.string().min(32, "must be at least 32 characters (openssl rand -base64 32)"),
-  OTP_PROVIDER: z.literal("twilio", { error: 'must be "twilio" in production' }),
-  TWILIO_ACCOUNT_SID: nonEmpty,
-  TWILIO_AUTH_TOKEN: nonEmpty,
-  TWILIO_VERIFY_SERVICE_SID: nonEmpty,
+  OTP_PROVIDER: z.enum(["twilio", "meta"], { error: 'must be "meta" or "twilio" in production' }),
   STORAGE_DRIVER: z.literal("s3", { error: 'must be "s3" in production' }),
   S3_ENDPOINT: nonEmpty,
   S3_BUCKET: nonEmpty,
@@ -24,6 +21,10 @@ const production = base.extend({
   CRON_SECRET: z.string().min(16, "must be at least 16 characters"),
 });
 
+/** Provider-specific requirements. With "meta", Twilio is an optional SMS fallback. */
+const twilioVars = z.object({ TWILIO_ACCOUNT_SID: nonEmpty, TWILIO_AUTH_TOKEN: nonEmpty, TWILIO_VERIFY_SERVICE_SID: nonEmpty });
+const metaVars = z.object({ WHATSAPP_TOKEN: nonEmpty, WHATSAPP_PHONE_NUMBER_ID: nonEmpty });
+
 export type Env = z.infer<typeof production>;
 
 /**
@@ -31,9 +32,13 @@ export type Env = z.infer<typeof production>;
  * Production is strict; other environments only need the database and session secret.
  */
 export function envProblems(source: Record<string, string | undefined>, isProd: boolean): string[] {
-  const r = (isProd ? production : base).safeParse(source);
-  if (r.success) return [];
-  return r.error.issues.map((i) => `${i.path.join(".") || "env"}: ${i.message}`);
+  const schemas: z.ZodType[] = [isProd ? production : base];
+  if (isProd && source.OTP_PROVIDER === "twilio") schemas.push(twilioVars);
+  if (isProd && source.OTP_PROVIDER === "meta") schemas.push(metaVars);
+  return schemas.flatMap((schema) => {
+    const r = schema.safeParse(source);
+    return r.success ? [] : r.error.issues.map((i) => `${i.path.join(".") || "env"}: ${i.message}`);
+  });
 }
 
 /** Throws one clear error listing every missing/invalid variable. Called at server start. */
