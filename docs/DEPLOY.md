@@ -23,6 +23,8 @@ Before starting: the code must be on GitHub (`azoz-w/lamma`). Deploy the branch 
 3. **Manage R2 API Tokens** -> create token: permission **Object Read & Write**, scope **only the bucket `lamma-photos`**. Copy the **Access Key ID** and **Secret Access Key** (shown once).
 4. CORS and lifecycle rules: follow `docs/R2.md`. Browsers upload straight to R2, so CORS must allow your Vercel URL.
 
+> Cheaper alternative: `OTP_PROVIDER=meta` sends codes over WhatsApp Cloud API; see `docs/WHATSAPP.md`. Twilio is then optional (SMS fallback).
+
 ## 3. Twilio Verify (login codes)
 
 1. Sign up at twilio.com. **Verify** -> **Services** -> create a service (name "Lamma"). Copy the **Service SID** (`VA...`).
