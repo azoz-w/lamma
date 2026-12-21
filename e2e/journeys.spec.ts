@@ -42,9 +42,12 @@ test("a. bride creates a wedding and reaches the dashboard with the invite link"
   await p.getByRole("link", { name: sg.groups.finish }).click();
 
   await expect(p).toHaveURL(new RegExp(`/w/${state.slug}$`));
-  const href = await p.getByRole("link", { name: t.nav.invite }).getAttribute("href");
-  expect(href).toMatch(/^\/i\/[\w-]+$/);
-  state.code = href!.split("/").pop()!;
+  // The nav's invite tab opens the group list, which shows each group's invite link.
+  await p.getByRole("link", { name: t.nav.invite }).click();
+  await expect(p).toHaveURL(new RegExp(`/w/${state.slug}/groups$`));
+  const url = (await p.getByTestId("group-url").first().textContent())!.trim();
+  expect(url).toMatch(/\/i\/[\w-]+$/);
+  state.code = url.split("/").pop()!;
 });
 
 test("b. guest signs in, consents, uploads three photos and deletes one pending", async ({ browser }) => {
@@ -109,10 +112,16 @@ test("d. a stranger gets 404 for the wedding and photo endpoints and no album", 
   expect((await r.get(`/api/photos/${state.ids[0]}/view`)).status()).toBe(404);
   expect((await r.get(`/api/photos/${state.ids[0]}/original`, { maxRedirects: 0 })).status()).toBe(404);
   // Not a member: the album redirects to the invitation (never followed here, since opening it signed in joins the group).
+  // The album has a loading.tsx, so Next may stream a 200 carrying the redirect instead of sending a 3xx.
   const album = await r.get(`/i/${state.code}/album`, { maxRedirects: 0 });
-  expect(album.status()).toBeGreaterThanOrEqual(300);
-  expect(album.status()).toBeLessThan(400);
-  expect(await album.text()).not.toContain("/api/photos/");
+  const body = await album.text();
+  expect(body).not.toContain("/api/photos/");
+  if (album.status() === 200) {
+    expect(body).toContain("NEXT_REDIRECT");
+  } else {
+    expect(album.status()).toBeGreaterThanOrEqual(300);
+    expect(album.status()).toBeLessThan(400);
+  }
 });
 
 test("e. bride downloads the zip from keep (no file-picker fallback)", async () => {
