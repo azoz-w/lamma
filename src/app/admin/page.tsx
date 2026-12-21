@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { arDigits } from "@/lib/bride-logic";
+import { arDigits, arRelativeTime } from "@/lib/bride-logic";
 import { formatDate } from "@/lib/format";
 import { launch } from "@/lib/strings/launch";
 import { PageShell, Heading } from "@/components/ui";
@@ -14,7 +14,7 @@ export default async function AdminPage() {
   await requireAdmin();
   const t = launch.admin;
   const since = daysAgo(7);
-  const [weddings, photoGroups, lastPhotos, guestGroups, userCount, newUsers, newWeddings] = await Promise.all([
+  const [weddings, photoGroups, lastPhotos, guestGroups, userCount, newUsers, newWeddings, feedbackItems] = await Promise.all([
     db.wedding.findMany({ orderBy: { createdAt: "desc" }, include: { bride: { select: { phone: true } } } }),
     db.photo.groupBy({ by: ["weddingId", "status"], _count: { _all: true } }),
     db.photo.groupBy({ by: ["weddingId"], _max: { createdAt: true } }),
@@ -22,6 +22,7 @@ export default async function AdminPage() {
     db.user.count(),
     db.user.count({ where: { createdAt: { gte: since } } }),
     db.wedding.count({ where: { createdAt: { gte: since } } }),
+    db.feedback.findMany({ orderBy: { createdAt: "desc" }, take: 100, include: { user: { select: { name: true } } } }),
   ]);
   const photosBy = new Map<string, Record<string, number>>();
   let totalPhotos = 0;
@@ -100,6 +101,18 @@ export default async function AdminPage() {
             </article>
           );
         })}
+      </section>
+      <section className="flex flex-col gap-3" data-testid="admin-feedback">
+        <h2 className="text-base font-bold">{t.feedback}</h2>
+        {feedbackItems.length === 0 && <p className="text-sm text-muted">{t.feedbackNone}</p>}
+        {feedbackItems.map((f) => (
+          <article key={f.id} className="flex flex-col gap-1.5 rounded-xl border border-line bg-white p-3 text-[13px]">
+            <p className="text-sm leading-[1.7] whitespace-pre-wrap">{f.text}</p>
+            <p className="text-muted">
+              {f.user?.name ?? t.visitor} · <span dir="ltr">{f.path}</span> · {arRelativeTime(f.createdAt)}
+            </p>
+          </article>
+        ))}
       </section>
     </PageShell>
   );

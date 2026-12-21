@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { FeedbackLink } from "@/components/FeedbackLink";
 import { GuestSignOut } from "@/components/GuestSignOut";
 import { Heading, LinkButton, PageShell } from "@/components/ui";
 import { getMembershipByInviteCode } from "@/lib/authz";
@@ -51,6 +52,7 @@ export default async function UploadPage({ params }: { params: Promise<{ code: s
       <LinkButton href={`/i/${code}/album`} variant="secondary">
         {sg.upload.album}
       </LinkButton>
+      <FeedbackLink from={`/i/${code}/upload`} />
       <GuestSignOut />
     </PageShell>
   );

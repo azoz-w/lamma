@@ -20,6 +20,7 @@ export const LIMITS = {
   sendIp: [{ limit: 20, windowMs: HOUR }, { limit: 60, windowMs: DAY }],
   verifyPhone: [{ limit: 5, windowMs: 10 * MIN }, { limit: 20, windowMs: DAY }],
   verifyIp: [{ limit: 30, windowMs: 10 * MIN }, { limit: 100, windowMs: DAY }],
+  feedback: [{ limit: 5, windowMs: HOUR }],
 } satisfies Record<string, Rule[]>;
 
 export type LimitResult = { ok: true } | { ok: false; retryAfterMs: number };
@@ -83,4 +84,10 @@ export async function limitOtp(kind: "send" | "verify", phone: string): Promise<
     { key: `otp:${kind}:phone:${phone}`, rules: p },
     { key: `otp:${kind}:ip:${ip}`, rules: i },
   ]);
+}
+
+/** Feedback form: about 5 per hour per signed-in user, or per IP when signed out. */
+export async function limitFeedback(userId: string | null): Promise<LimitResult> {
+  const who = userId ? `user:${userId}` : `ip:${await getClientIp()}`;
+  return consume(dbHitStore, [{ key: `feedback:${who}`, rules: LIMITS.feedback }]);
 }

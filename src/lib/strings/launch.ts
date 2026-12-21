@@ -61,5 +61,8 @@ export const launch = {
     status: { PENDING: "بانتظار", APPROVED: "موافق عليها", REJECTED: "مرفوضة", UPLOADING: "قيد الرفع" } as Record<string, string>,
     gb: (n: number) => `${arDigits(Math.round(n * 10) / 10)} جيجابايت`,
     storageOf: (used: string, limit: string) => `${used} من ${limit}`,
+    feedback: "الملاحظات",
+    feedbackNone: "لا توجد ملاحظات بعد",
+    visitor: "زائرة",
   },
 };
