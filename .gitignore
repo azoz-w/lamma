@@ -10,3 +10,8 @@ next-env.d.ts
 
 # agent worktrees
 .claude/worktrees/
+
+# e2e
+playwright-report/
+test-results/
+e2e/.auth/

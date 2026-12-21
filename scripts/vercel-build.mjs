@@ -7,6 +7,10 @@ const run = (cmd, args) => {
   if (r.status !== 0) process.exit(r.status ?? 1);
 };
 
+// Vercel reuses cached node_modules, so `postinstall` (prisma generate) may not run after a schema
+// change. Generate explicitly so the client always matches prisma/schema.prisma.
+run("pnpm", ["prisma", "generate"]);
+
 if (process.env.VERCEL_ENV === "production") {
   console.log("[vercel-build] production deploy: running prisma migrate deploy");
   run("pnpm", ["prisma", "migrate", "deploy"]);
