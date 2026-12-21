@@ -69,6 +69,7 @@ Storage interop in the Dammam region for production). Originals are never public
   (`UPLOADING|PENDING|APPROVED|REJECTED`; UPLOADING = reserved slot until the upload is completed), storageKey, displayKey?, thumbKey?, contentType, bytes, width, height, createdAt
 - `PhotoShare` photoId, groupId (composite PK)
 - `PhotoView` id, photoId, userId, viewedAt
+- `Feedback` id, userId? → User (null when sent signed out), path (page it was sent from), text (≤ 2000), createdAt
 
 New weddings get three groups by default: العائلة, الصديقات المقرّبات, كل الضيفات.
 
@@ -76,13 +77,16 @@ New weddings get three groups by default: العائلة, الصديقات ال�
 
 | Route | Who | Mockup |
 | --- | --- | --- |
-| `/` | public landing | Start |
+| `/` | public landing; a signed-in bride of exactly one wedding (and no guest memberships) is redirected to `/w/[slug]`, any other signed-in user to `/me` | Start |
 | `/login` | phone + code (supports `?next=`) | SignIn |
 | `/new` → `/new/design` → `/new/groups` | bride creates a wedding (signed in) | Create, Design, Guests |
 | `/i/[code]` | invitation for a group link; RSVP; join on sign-in | Main |
 | `/i/[code]/upload` | guest uploads (signed in, member) | Upload |
 | `/i/[code]/album` | guest views photos shared with her group | Album |
+| `/me` | signed-in account: her weddings (bride), invitations (guest), new wedding, sign-out; default landing after login | — |
+| `/feedback?from=<path>` | feedback form, signed in or out (rate-limited); read in `/admin` | — |
 | `/w/[slug]` | bride dashboard | Bride |
+| `/w/[slug]/guests` | guest list: filter by group, move to another group, remove (deletes her pending/uploading photos, frees quota; approved photos stay) | — |
 | `/w/[slug]/review` | approve / delete pending photos | Approve |
 | `/w/[slug]/share` | share approved photos with groups | Share |
 | `/w/[slug]/keep` | after the wedding: download all, end album | Keep |
