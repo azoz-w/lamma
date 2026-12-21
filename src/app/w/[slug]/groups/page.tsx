@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireBride } from "@/lib/bride";
 import { getOrigin } from "@/lib/origin";
 import { bride as t } from "@/lib/strings/bride";
+import { guests as gs } from "@/lib/strings/guests";
 import { inviteUrl, waLink } from "@/lib/wa";
 import { AddGroup } from "./AddGroup";
 import { GroupRow } from "./GroupRow";
@@ -48,6 +49,9 @@ export default async function GroupsPage({ params }: { params: Promise<{ slug: s
         })}
         <AddGroup slug={slug} />
       </div>
+      <Link href={`/w/${slug}/guests`} className="flex min-h-11 items-center text-sm text-plum">
+        {gs.seeGuests}
+      </Link>
       <div className="flex-1" />
       <BrideNav slug={slug} active="invite" />
     </PageShell>

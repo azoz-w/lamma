@@ -6,6 +6,7 @@ import { requireBride } from "@/lib/bride";
 import { albumDaysLeft, isAlbumExpired } from "@/lib/wedding-logic";
 import { arDigits, daysUntil, storageLabelAr, storagePercent } from "@/lib/bride-logic";
 import { bride as t } from "@/lib/strings/bride";
+import { guests as gs } from "@/lib/strings/guests";
 
 export default async function Dashboard({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -107,6 +108,9 @@ export default async function Dashboard({ params }: { params: Promise<{ slug: st
 
       <Link href={`/w/${slug}/groups`} className="flex min-h-11 items-center text-sm text-plum">
         {t.dash.manageGroups}
+      </Link>
+      <Link href={`/w/${slug}/guests`} className="flex min-h-11 items-center text-sm text-plum">
+        {gs.open}
       </Link>
       <Link href={`/w/${slug}/settings`} className="flex min-h-11 items-center text-sm text-plum">
         {t.dash.settings}

@@ -58,3 +58,13 @@ export async function canViewPhoto(photoId: string, userId: string): Promise<boo
     membership?.groupId ?? null,
   );
 }
+
+/** Pure rule: a membership the bride may manage as a guest (same wedding, never the bride's own). */
+export function isManageableGuest(m: { weddingId: string; role: "BRIDE" | "GUEST" } | null, weddingId: string): boolean {
+  return !!m && m.weddingId === weddingId && m.role === "GUEST";
+}
+
+/** Guest membership of this wedding by id; null for another wedding's id or the bride's own membership. */
+export async function getGuestMembership(weddingId: string, membershipId: string) {
+  return db.membership.findFirst({ where: { id: membershipId, weddingId, role: "GUEST" } });
+}

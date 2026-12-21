@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getMembershipByInviteCode } from "@/lib/authz";
 import { CONSENT_VERSION } from "@/lib/consent";
-import { deletePhotoObjects } from "@/lib/photo-storage";
+import { deleteRemovedPhotoFiles, deleteUnapprovedPhotos } from "@/lib/photo-cleanup";
 import { requireUser } from "@/lib/session";
 
 export async function rsvpAction(code: string, answer: "YES" | "NO"): Promise<void> {
@@ -27,16 +27,9 @@ export async function deleteOwnPendingPhotoAction(code: string, photoId: string)
   const user = await requireUser(`/i/${code}/upload`);
   const m = await getMembershipByInviteCode(code, user.id);
   if (!m) return;
-  const photo = await db.photo.findFirst({
-    where: { id: photoId, uploaderId: user.id, weddingId: m.weddingId, status: "PENDING" },
-  });
-  if (!photo) return;
-  const deleted = await db.$transaction(async (tx) => {
-    const r = await tx.photo.deleteMany({ where: { id: photo.id, status: "PENDING" } });
-    if (r.count === 0) return false;
-    await tx.wedding.update({ where: { id: m.weddingId }, data: { storageUsedBytes: { decrement: photo.bytes } } });
-    return true;
-  });
-  if (deleted) await deletePhotoObjects(photo);
+  const removed = await db.$transaction((tx) =>
+    deleteUnapprovedPhotos(tx, m.weddingId, { uploaderId: user.id, id: photoId }, ["PENDING"]),
+  );
+  await deleteRemovedPhotoFiles(m.weddingId, removed);
   revalidatePath(`/i/${code}/upload`);
 }
