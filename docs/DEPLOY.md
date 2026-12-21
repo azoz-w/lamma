@@ -98,3 +98,7 @@ Push to the production branch (or click **Redeploy**). The build log should show
 - **`sharp`** is installed and bundled by Vercel automatically; nothing to configure.
 - **Build fails with "Invalid environment configuration":** the message lists each missing variable by name; fix it in Vercel and redeploy.
 - **Migrations:** commit new migrations in `prisma/migrations`; the next production deploy applies them.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests: install (`--frozen-lockfile`), `prisma migrate deploy` against a Postgres 16 service, lint, typecheck, unit tests, build, then the Playwright e2e suite (console OTP, local storage; no real SMS or bucket). The pnpm version comes from `packageManager` in `package.json`, shared with Vercel and local. Dependency build scripts are allowed in `allowBuilds` in `pnpm-workspace.yaml` (pnpm 12). On failure the Playwright report is uploaded as an artifact.
