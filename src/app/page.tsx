@@ -1,10 +1,22 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { homeDestination } from "@/lib/home-logic";
+import { getSession } from "@/lib/session";
 import { Heading, LinkButton, PageShell } from "@/components/ui";
 import { SupportLink } from "@/components/SupportLink";
 import { ar } from "@/lib/strings/ar";
 import { sg } from "@/lib/strings/setup-guest";
 
-export default function Home() {
+export default async function Home() {
+  const session = await getSession();
+  if (session) {
+    const [brides, guestCount] = await Promise.all([
+      db.wedding.findMany({ where: { brideId: session.userId }, select: { slug: true }, take: 2 }),
+      db.membership.count({ where: { userId: session.userId, role: "GUEST" } }),
+    ]);
+    redirect(homeDestination(brides.map((w) => w.slug), guestCount));
+  }
   const l = sg.landing;
   return (
     <PageShell className="gap-5">

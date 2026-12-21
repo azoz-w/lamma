@@ -57,6 +57,7 @@ model User {
   memberships    Membership[]
   photos         Photo[]
   views          PhotoView[]
+  feedback       Feedback[]
 }
 
 model Wedding {
@@ -191,5 +192,17 @@ model OtpCode {
   createdAt  DateTime  @default(now())
 
   @@index([phone, createdAt])
+  @@index([createdAt])
+}
+
+/// Free-text note from the feedback form; userId is null when sent signed out.
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  path      String
+  text      String
+  createdAt DateTime @default(now())
+
   @@index([createdAt])
 }

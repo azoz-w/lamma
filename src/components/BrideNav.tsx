@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { FeedbackLink } from "@/components/FeedbackLink";
 import { bride } from "@/lib/strings/bride";
 
 export function BrideNav({
   slug,
   active,
+  from,
 }: {
   slug: string;
   active: "home" | "photos" | "share" | "invite";
+  /** Path the feedback link reports; defaults to the active tab's page. */
+  from?: string;
 }) {
   const items = [
     { key: "home", label: bride.nav.home, href: `/w/${slug}` },
@@ -14,7 +18,9 @@ export function BrideNav({
     { key: "share", label: bride.nav.share, href: `/w/${slug}/share` },
     { key: "invite", label: bride.nav.invite, href: `/w/${slug}/groups` },
   ] as const;
+  const here = from ?? items.find((i) => i.key === active)!.href;
   return (
+    <div className="flex flex-col">
     <nav aria-label={bride.nav.menu} className="grid grid-cols-4 border-t border-line pt-2.5">
       {items.map((i) => (
         <Link
@@ -29,5 +35,7 @@ export function BrideNav({
         </Link>
       ))}
     </nav>
+    <FeedbackLink from={here} />
+    </div>
   );
 }
